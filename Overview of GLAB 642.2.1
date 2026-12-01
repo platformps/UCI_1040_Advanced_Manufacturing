@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 642.2: Walkthrough</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-hover: #004494;
+            --bg-color: #f4f7f9;
+            --container-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #e0e4e8;
+            --disabled-color: #cccccc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .walkthrough-container {
+            background-color: var(--container-bg);
+            max-width: 650px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 2rem 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-align: right;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        main {
+            padding: 2rem;
+            min-height: 220px;
+        }
+
+        #phase-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        #phase-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .button-group {
+            padding: 1.5rem 2rem;
+            background-color: #fcfcfc;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        #prev-btn {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        #prev-btn:hover:not(:disabled) {
+            background-color: #f0f7ff;
+        }
+
+        #prev-btn:disabled {
+            color: var(--disabled-color);
+            border-color: var(--disabled-color);
+            cursor: not-allowed;
+        }
+
+        #next-btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        #next-btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        #next-btn:disabled {
+            background-color: var(--disabled-color);
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="walkthrough-container">
+        <header>
+            <h2>Lesson 642.2: Interactive Lab Walkthrough</h2>
+            <div class="progress-wrapper">
+                <div class="progress-bar-container">
+                    <div class="progress-fill" id="progress-fill" style="width: 16.66%;"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Phase 1 of 6</div>
+            </div>
+        </header>
+
+        <main>
+            <h3 id="phase-title">Phase 1: Pre-Lab Virtual Reality (VR) Orientation</h3>
+            <p id="phase-description">Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls.</p>
+        </main>
+
+        <div class="button-group">
+            <button id="prev-btn" onclick="changePhase(-1)" disabled>Previous</button>
+            <button id="next-btn" onclick="changePhase(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                description: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                description: "Don Class 0 PPE, execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch, and perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                description: "Perform static preventive maintenance checks using schematic E-644-01, inspecting conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                description: "Re-energize the conveyor under normal load for 10 minutes, scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns, calculate temperature differentials (&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub>), and assign NETA thermal severity classes."
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                description: "Extract VFD error code logs (F007 Motor Overload), prompt an AI diagnostic assistant for potential root causes, and physically verify AI recommendations against schematic E-644-01 and live hardware measurements before making repairs."
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                description: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets, concluding with written reflections on PM versus PdM logic, Live-Dead-Live safety protocols, and AI verification necessity."
+            }
+        ];
+
+        let currentIndex = 0;
+
+        const titleElement = document.getElementById("phase-title");
+        const descriptionElement = document.getElementById("phase-description");
+        const progressFill = document.getElementById("progress-fill");
+        const progressText = document.getElementById("progress-text");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+
+        function updateUI() {
+            // Update Text Content
+            titleElement.innerHTML = phases[currentIndex].title;
+            descriptionElement.innerHTML = phases[currentIndex].description;
+
+            // Update Progress Bar
+            const progressPercentage = ((currentIndex + 1) / phases.length) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Phase ${currentIndex + 1} of ${phases.length}`;
+
+            // Update Button States
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === phases.length - 1;
+        }
+
+        function changePhase(direction) {
+            const newIndex = currentIndex + direction;
+            if (newIndex >= 0 && newIndex < phases.length) {
+                currentIndex = newIndex;
+                updateUI();
+            }
+        }
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 640.4: Troubleshoot Alarms and Misconfigurations - Interactive Walkthrough</title>
+    <!-- MathJax for rendering equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary-blue: #0055a5;
+            --accent-orange: #ff7a00;
+            --text-dark: #333333;
+            --bg-light: #f4f7f6;
+            --white: #ffffff;
+            --gray-light: #e0e0e0;
+            --gray-dark: #666666;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--white);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 24px 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background-color: var(--gray-light);
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-orange);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+
+        .content-area {
+            padding: 40px 32px;
+            flex-grow: 1;
+            min-height: 250px;
+        }
+
+        .phase-indicator {
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .phase-title {
+            font-size: 1.75rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .phase-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .footer {
+            padding: 24px 32px;
+            background-color: #fafafa;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-prev {
+            background-color: var(--gray-light);
+            color: var(--text-dark);
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background-color: #d0d0d0;
+        }
+
+        .btn-next {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background-color: #004080;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .step-counter {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Lesson 640.4: Troubleshoot Alarms and Misconfigurations</h1>
+            <p>Guided Lab (GLAB 640.4.1) &mdash; Interactive Walkthrough</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <main class="content-area">
+            <span class="phase-indicator" id="phaseIndicator">Phase 1</span>
+            <h2 class="phase-title" id="phaseTitle">Pre-Lab Virtual Reality (VR) Orientation</h2>
+            <p class="phase-description" id="phaseDescription">
+                Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls.
+            </p>
+        </main>
+
+        <footer class="footer">
+            <button class="btn btn-prev" id="btnPrev" onclick="changePhase(-1)" disabled>Previous</button>
+            <span class="step-counter" id="stepCounter">1 of 6</span>
+            <button class="btn btn-next" id="btnNext" onclick="changePhase(1)">Next Phase</button>
+        </footer>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                indicator: "Phase 1",
+                title: "Pre-Lab Virtual Reality (VR) Orientation",
+                description: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough in your designated VR zone to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls."
+            },
+            {
+                indicator: "Phase 2",
+                title: "Electrical Safety Isolation, LOTO, and Voltage Verification",
+                description: "Transition to the Zone 3 hardware rig. Don Class 0 PPE, execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch, and perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter."
+            },
+            {
+                indicator: "Phase 3",
+                title: "Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                description: "With the system safely isolated, perform static preventive maintenance checks using schematic E-644-01. Inspect conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters."
+            },
+            {
+                indicator: "Phase 4",
+                title: "Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                description: "Remove LOTO and re-energize the conveyor under normal load for 10 minutes. Scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns, calculate temperature differentials (\\(\\Delta T = T_{\\text{measured}} - T_{\\text{ambient}}\\)), and assign NETA thermal severity classes."
+            },
+            {
+                indicator: "Phase 5",
+                title: "Practical AI Fault Log Analysis and Physical Schematic Verification",
+                description: "Extract VFD error code logs (F007 Motor Overload) and prompt an AI diagnostic assistant for potential root causes. Critically: physically verify the AI's recommendations against schematic E-644-01 and live hardware measurements before making repairs."
+            },
+            {
+                indicator: "Phase 6",
+                title: "Good Documentation Practices (GDP) Logging and Technical Reflection",
+                description: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets at your Zone 1 desk. Conclude with written reflections on PM versus PdM logic, Live-Dead-Live safety protocols, and the absolute necessity of human physical verification after AI log analysis."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        const phaseIndicator = document.getElementById("phaseIndicator");
+        const phaseTitle = document.getElementById("phaseTitle");
+        const phaseDescription = document.getElementById("phaseDescription");
+        const progressBar = document.getElementById("progressBar");
+        const stepCounter = document.getElementById("stepCounter");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+
+        function updateUI() {
+            const phase = phases[currentPhaseIndex];
+            
+            // Fade out effect for smooth transition
+            const contentArea = document.querySelector('.content-area');
+            contentArea.style.opacity = 0;
+            
+            setTimeout(() => {
+                phaseIndicator.textContent = phase.indicator;
+                phaseTitle.textContent = phase.title;
+                phaseDescription.innerHTML = phase.description;
+                
+                // Re-render MathJax equations if any are present
+                if (window.MathJax) {
+                    MathJax.typesetPromise([phaseDescription]).catch((err) => console.log(err.message));
+                }
+
+                stepCounter.textContent = `${currentPhaseIndex + 1} of ${phases.length}`;
+                progressBar.style.width = `${((currentPhaseIndex + 1) / phases.length) * 100}%`;
+
+                btnPrev.disabled = currentPhaseIndex === 0;
+                
+                if (currentPhaseIndex === phases.length - 1) {
+                    btnNext.textContent = "Finish Walkthrough";
+                    btnNext.disabled = true; // Disable on last step for this demo
+                } else {
+                    btnNext.textContent = "Next Phase";
+                    btnNext.disabled = false;
+                }
+
+                contentArea.style.opacity = 1;
+            }, 200);
+        }
+
+        function changePhase(direction) {
+            currentPhaseIndex += direction;
+            if (currentPhaseIndex < 0) currentPhaseIndex = 0;
+            if (currentPhaseIndex >= phases.length) currentPhaseIndex = phases.length - 1;
+            updateUI();
+        }
+
+        // Initialize UI
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelector('.content-area').style.transition = "opacity 0.2s ease-in-out";
+            updateUI();
+        });
+    </script>
+</body>
+</html>

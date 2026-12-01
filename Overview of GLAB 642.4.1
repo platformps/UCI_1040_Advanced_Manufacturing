@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submodule 642.4: Walkthrough</title>
+    <style>
+        :root {
+            --ps-blue: #005A9C;
+            --ps-orange: #E87722;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --border-radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--ps-blue);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--ps-orange);
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+
+        .content-area {
+            padding: 40px 30px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .phase-indicator {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ps-orange);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        h2#phase-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--ps-blue);
+            line-height: 1.3;
+        }
+
+        p#phase-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background-color: #fafafa;
+            border-top: 1px solid #eeeeee;
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background-color: #dddddd;
+            color: var(--text-dark);
+        }
+
+        .btn-prev:not(:disabled):hover {
+            background-color: #cccccc;
+        }
+
+        .btn-next {
+            background-color: var(--ps-blue);
+            color: white;
+        }
+
+        .btn-next:not(:disabled):hover {
+            background-color: #00467a;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Submodule 642.4: Interactive Walkthrough</h1>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="content-area">
+            <div class="phase-indicator" id="phase-indicator">Phase 1 of 6</div>
+            <h2 id="phase-title">Loading...</h2>
+            <p id="phase-content">Please wait.</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn-prev" id="btn-prev" onclick="changePhase(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="changePhase(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Pre-Lab Virtual Reality (VR) Orientation",
+                content: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls."
+            },
+            {
+                title: "Electrical Safety Isolation, LOTO, and Voltage Verification",
+                content: "Don Class 0 PPE, execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch, and perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter."
+            },
+            {
+                title: "Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                content: "Perform static preventive maintenance checks using schematic E-644-01, inspecting conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters."
+            },
+            {
+                title: "Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                content: "Re-energize the conveyor under normal load for 10 minutes, scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns, calculate temperature differentials (&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub>), and assign NETA thermal severity classes."
+            },
+            {
+                title: "Practical AI Fault Log Analysis and Physical Schematic Verification",
+                content: "Extract VFD error code logs (F007 Motor Overload), prompt an AI diagnostic assistant for potential root causes, and physically verify AI recommendations against schematic E-644-01 and live hardware measurements before making repairs."
+            },
+            {
+                title: "Good Documentation Practices (GDP) Logging and Technical Reflection",
+                content: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets, concluding with written reflections on PM versus PdM logic, Live-Dead-Live safety protocols, and AI verification necessity."
+            }
+        ];
+
+        let currentPhase = 0;
+
+        const phaseIndicator = document.getElementById('phase-indicator');
+        const phaseTitle = document.getElementById('phase-title');
+        const phaseContent = document.getElementById('phase-content');
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        function updateUI() {
+            // Update Text Content
+            phaseIndicator.textContent = `Phase ${currentPhase + 1} of ${phases.length}`;
+            phaseTitle.innerHTML = `Phase ${currentPhase + 1}: ${phases[currentPhase].title}`;
+            phaseContent.innerHTML = phases[currentPhase].content;
+
+            // Update Progress Bar
+            const progressPercentage = ((currentPhase + 1) / phases.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Update Button States
+            btnPrev.disabled = currentPhase === 0;
+            
+            if (currentPhase === phases.length - 1) {
+                btnNext.disabled = true;
+                btnNext.textContent = "Complete";
+            } else {
+                btnNext.disabled = false;
+                btnNext.textContent = "Next";
+            }
+        }
+
+        function changePhase(step) {
+            const newPhase = currentPhase + step;
+            if (newPhase >= 0 && newPhase < phases.length) {
+                currentPhase = newPhase;
+                updateUI();
+            }
+        }
+
+        // Initialize App
+        updateUI();
+    </script>
+</body>
+</html>

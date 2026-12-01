@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walkthrough: 640.2 VFD Parameters and Fault Conditions</title>
+    <style>
+        :root {
+            --ps-blue: #005587;
+            --ps-light-blue: #00a3e0;
+            --ps-gray: #f4f7f6;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--ps-gray);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            background: var(--text-light);
+            width: 100%;
+            max-width: 850px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--ps-blue);
+            color: var(--text-light);
+            padding: 25px 30px;
+            text-align: left;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            background: #e0e0e0;
+            height: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--ps-light-blue);
+            width: 16.66%;
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .content-area {
+            padding: 40px 30px;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .zone-badge {
+            align-self: flex-start;
+            background: #e9ecef;
+            color: #495057;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            border: 1px solid #ced4da;
+        }
+
+        .phase-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ps-blue);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .phase-description {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .math-block {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: var(--ps-blue);
+        }
+
+        .footer-controls {
+            background: #fcfcfc;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
+        }
+
+        .btn {
+            background: var(--ps-blue);
+            color: var(--text-light);
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #003b5c;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background: #c2c9d1;
+            cursor: not-allowed;
+            color: #7a8288;
+        }
+
+        .step-counter {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        <header class="header">
+            <h1>Lesson 640.2: Line 3 Drive Fault Walkthrough</h1>
+        </header>
+        
+        <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <main class="content-area">
+            <span class="zone-badge" id="zoneBadge">Zone 2: VR Grid</span>
+            <h2 class="phase-title" id="phaseTitle">Phase 1: Pre-Lab Virtual Reality (VR) Orientation</h2>
+            <div class="phase-description" id="phaseDescription">
+                Transition to your assigned 6.5' x 6.5' individual VR boundary. Calibrate your Meta Quest 3 headset and launch the Interplay IM303 module. Complete the virtual walkthrough to physically locate the conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls before handling live equipment.
+            </div>
+        </main>
+
+        <footer class="footer-controls">
+            <button class="btn" id="prevBtn" onclick="navigate(-1)" disabled>&#8592; Previous</button>
+            <span class="step-counter" id="stepCounter">Phase 1 of 6</span>
+            <button class="btn" id="nextBtn" onclick="navigate(1)">Next &#8594;</button>
+        </footer>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                zone: "Zone 2: VR Simulation Footprint",
+                desc: "Transition to your assigned 6.5' x 6.5' individual VR boundary. Calibrate your Meta Quest 3 headset and launch the Interplay IM303 module. Complete the virtual walkthrough to physically locate the conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls before handling live equipment."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                zone: "Zone 3: Perimeter Hardware Rigs",
+                desc: "Halt outside the Arc Flash Boundary to don your Class 0 PPE. Execute strict Lockout/Tagout (LOTO) energy isolation on the main disconnect switch. Next, use your Fluke 117 digital multimeter to perform a three-point Live-Dead-Live physical meter test across the AC supply terminals, load contacts, and VFD DC bus terminals to ensure zero energy."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                zone: "Zone 3: Perimeter Hardware Rigs",
+                desc: "With the system verified dead, utilize schematic E-644-01 to perform static preventive maintenance checks. Inspect the conveyor belt alignment, confirm motor mounting tightness, check terminal block seating, torque the overload relay screws, and verify the cleanliness of the VFD cooling fan filters."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                zone: "Zone 3 & Zone 4 Clearance",
+                desc: "Clear all tools, remove LOTO, and re-energize the conveyor under normal load for 10 minutes. Scan electrical terminals and motor bearings using an IR thermometer. Calculate temperature differentials using <span class='math-block'>&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub></span>. Assign NETA thermal severity classes based on your calculations."
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Verification",
+                zone: "Zone 1 & Zone 3",
+                desc: "Extract the VFD error code logs (e.g., F007 Motor Overload). Prompt an AI diagnostic assistant for potential root causes based on the code. You MUST physically verify the AI's recommendations against schematic E-644-01 and live hardware measurements before proceeding with repairs. Do not trust AI outputs without physical confirmation."
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging & Reflection",
+                zone: "Zone 1: Learner Desk Area",
+                desc: "Return to your desk station. Record all contemporaneous measurements, inspection check-boxes, and obtain supervisor sign-offs on your formal GDP work order sheets. Write a brief technical reflection comparing PM versus PdM logic, the necessity of Live-Dead-Live protocols, and the importance of verifying AI diagnostic suggestions."
+            }
+        ];
+
+        let currentIndex = 0;
+
+        const phaseTitle = document.getElementById('phaseTitle');
+        const phaseDescription = document.getElementById('phaseDescription');
+        const zoneBadge = document.getElementById('zoneBadge');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const stepCounter = document.getElementById('stepCounter');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateUI() {
+            const current = phases[currentIndex];
+            
+            // Fade effect logic
+            const contentArea = document.querySelector('.content-area');
+            contentArea.style.opacity = 0;
+            
+            setTimeout(() => {
+                phaseTitle.innerHTML = current.title;
+                phaseDescription.innerHTML = current.desc;
+                zoneBadge.innerText = current.zone;
+                contentArea.style.opacity = 1;
+            }, 150);
+
+            stepCounter.innerText = `Phase ${currentIndex + 1} of ${phases.length}`;
+            progressBar.style.width = `${((currentIndex + 1) / phases.length) * 100}%`;
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === phases.length - 1;
+        }
+
+        function navigate(direction) {
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = 0;
+            if (currentIndex >= phases.length) currentIndex = phases.length - 1;
+            updateUI();
+        }
+
+        // Initialize transition css for smooth fading
+        document.querySelector('.content-area').style.transition = "opacity 0.15s ease-in-out";
+    </script>
+</body>
+</html>

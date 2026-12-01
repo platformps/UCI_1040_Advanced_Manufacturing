@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLAB 643.1.1 - Conveyor System Maintenance and Diagnostic Walkthrough</title>
+    <style>
+        :root {
+            --ps-blue: #0056b3;
+            --ps-blue-dark: #003d82;
+            --ps-blue-light: #e7f1fc;
+            --ps-orange: #f05d22;
+            --ps-orange-hover: #d94e18;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-dark: #212529;
+            --text-muted: #596169;
+            --border-color: #dee2e6;
+            --border-radius: 10px;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            --transition: 0.25s ease-in-out;
+            --danger-bg: #fff5f5;
+            --danger-border: #e03131;
+            --warning-bg: #fff9db;
+            --warning-border: #f59f00;
+            --info-bg: #f8f9fa;
+            --info-border: #0056b3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .walkthrough-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Header & Metadata */
+        .header {
+            background-color: var(--ps-blue);
+            color: #ffffff;
+            padding: 24px 32px;
+            border-bottom: 3px solid var(--ps-orange);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .header-tag {
+            font-size: 0.8rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #ffd8a8;
+        }
+
+        .header-cohort {
+            font-size: 0.82rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .header h1 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin: 0;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            background-color: #e9ecef;
+            height: 8px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ps-blue) 0%, var(--ps-orange) 100%);
+            width: 16.66%;
+            transition: width var(--transition);
+        }
+
+        /* Step Indicator Pills */
+        .step-indicators {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            background-color: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 16px;
+            gap: 6px;
+        }
+
+        .step-pill {
+            text-align: center;
+            padding: 6px 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 4px;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .step-pill:hover {
+            background-color: #e9ecef;
+            color: var(--text-dark);
+        }
+
+        .step-pill.active {
+            background-color: var(--ps-blue-light);
+            color: var(--ps-blue-dark);
+            border-color: #b6d4fe;
+            font-weight: 700;
+        }
+
+        .step-pill.completed {
+            color: var(--ps-blue);
+        }
+
+        /* Main Content Body */
+        .content-body {
+            padding: 32px 36px;
+            flex-grow: 1;
+            min-height: 420px;
+        }
+
+        .phase-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .phase-title-group h2 {
+            font-size: 1.35rem;
+            color: var(--ps-blue-dark);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .badges-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .zone-badge {
+            background-color: #edf2ff;
+            color: var(--ps-blue-dark);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid #bac8ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .equip-badge {
+            background-color: #fff4e6;
+            color: #d9480f;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #ffd8a8;
+        }
+
+        /* Phase Content Styling */
+        .phase-details {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .task-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            position: relative;
+            padding: 12px 14px 12px 38px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            line-height: 1.55;
+            font-size: 0.98rem;
+        }
+
+        .task-item::before {
+            content: "✓";
+            position: absolute;
+            left: 12px;
+            top: 11px;
+            width: 18px;
+            height: 18px;
+            background-color: var(--ps-blue-light);
+            color: var(--ps-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Technical Callout Boxes */
+        .callout-box {
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .callout-box.danger {
+            background-color: var(--danger-bg);
+            border-left: 5px solid var(--danger-border);
+            color: #721c24;
+        }
+
+        .callout-box.warning {
+            background-color: var(--warning-bg);
+            border-left: 5px solid var(--warning-border);
+            color: #664d03;
+        }
+
+        .callout-box.formula {
+            background-color: #f8f9fa;
+            border-left: 5px solid var(--ps-orange);
+            color: var(--text-dark);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .callout-box.ai-verify {
+            background-color: #f3f0ff;
+            border-left: 5px solid #7950f2;
+            color: #3b2075;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: block;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Controls Footer */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 32px;
+            background-color: #f8f9fa;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .step-counter {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 11px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-prev {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background-color: #e9ecef;
+            border-color: #ced4da;
+        }
+
+        .btn-next {
+            background-color: var(--ps-blue);
+            color: #ffffff;
+            border: 1px solid var(--ps-blue);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background-color: var(--ps-blue-dark);
+            border-color: var(--ps-blue-dark);
+        }
+
+        .btn-next.finish {
+            background-color: var(--ps-orange);
+            border-color: var(--ps-orange);
+        }
+
+        .btn-next.finish:hover {
+            background-color: var(--ps-orange-hover);
+            border-color: var(--ps-orange-hover);
+        }
+
+        button:disabled {
+            background-color: #e9ecef;
+            color: #adb5bd;
+            border-color: #dee2e6;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .step-indicators {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .content-body {
+                padding: 24px 20px;
+            }
+            .phase-meta-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="walkthrough-container" role="region" aria-label="Interactive Lab Walkthrough">
+        <header class="header">
+            <div class="header-top">
+                <span class="header-tag">UCI 1040.1 &bull; Module 643.1 &bull; GLAB 643.1.1</span>
+                <span class="header-cohort">Cohort: 20 Learners (10 Pairs)</span>
+            </div>
+            <h1>Conveyor System Maintenance & Diagnostics Walkthrough</h1>
+        </header>
+
+        <nav class="progress-track" aria-label="Phase Progress">
+            <div class="progress-fill" id="progressFill"></div>
+        </nav>
+
+        <nav class="step-indicators" id="stepPillContainer" aria-label="Step Navigation">
+            <button class="step-pill active" onclick="jumpToPhase(0)">1. VR Orientation</button>
+            <button class="step-pill" onclick="jumpToPhase(1)">2. Safety & LOTO</button>
+            <button class="step-pill" onclick="jumpToPhase(2)">3. Static PM</button>
+            <button class="step-pill" onclick="jumpToPhase(3)">4. Thermal PdM</button>
+            <button class="step-pill" onclick="jumpToPhase(4)">5. AI Log & Trace</button>
+            <button class="step-pill" onclick="jumpToPhase(5)">6. GDP & Sign-off</button>
+        </nav>
+
+        <section class="content-body" aria-live="polite">
+            <div class="phase-meta-bar">
+                <div class="phase-title-group">
+                    <h2 id="phaseTitle">Loading Title...</h2>
+                </div>
+                <div class="badges-group">
+                    <span class="zone-badge" id="zoneBadge">Zone Coordinate</span>
+                    <span class="equip-badge" id="equipBadge">Hardware System</span>
+                </div>
+            </div>
+
+            <div class="phase-details" id="phaseDetails">
+                Loading walkthrough steps...
+            </div>
+        </section>
+
+        <footer class="controls">
+            <span class="step-counter" id="stepCounter">Phase 1 of 6</span>
+            <div class="btn-group">
+                <button class="btn-prev" id="btnPrev" onclick="changePhase(-1)" disabled aria-label="Previous Phase">&larr; Previous</button>
+                <button class="btn-next" id="btnNext" onclick="changePhase(1)" aria-label="Next Phase">Next &rarr;</button>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                zone: "Zone 2: VR Simulation Footprint",
+                equip: "Meta Quest 3 (Qty: 12) & Cleaning Case",
+                desc: "Transition to one of the 8 designated 6.5' x 6.5' VR bays to execute safe hardware spatial familiarization and component pre-location before touching perimeter equipment.",
+                tasks: [
+                    "Wipe the headset face interface and optical lenses using approved non-abrasive cleaning wipes from the mobile VR Flight Case; allow 30 seconds to air-dry.",
+                    "Verify the Meta Quest 3 battery shows 80%+ charge. Power on, adjust the mechanical IPD (interpupillary distance) dial for sharp text clarity, and calibrate your 6.5' x 6.5' Guardian boundary.",
+                    "Launch the virtual conveyor inspection scenario. Navigate the virtual cell to identify drive motor bearing housings, terminal junction boxes, VFD keypad interface, and IR camera color palettes.",
+                    "Record the four located asset coordinates into your preliminary VR Findings Log using contemporaneous single-line GDP formatting."
+                ],
+                callout: {
+                    type: "warning",
+                    title: "Classroom Layout & Boundary Rule",
+                    text: "Max capacity is 8 learners in Zone 2 (1 per 6.5'x6.5' grid). Station partners remain seated at Zone 1 Learner Desks reviewing schematic E-644-01 until headset swap."
+                }
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                zone: "Zone 3: LOTO Station & Perimeter Rigs",
+                equip: "Class 0 Gloves, Fluke DMM, LOTO Station",
+                desc: "Execute complete electrical energy isolation on the main disconnect switch and physically verify a zero-energy state using strict Live-Dead-Live DMM procedures.",
+                tasks: [
+                    "Stage outside the marked Zone 4 Arc Flash Boundary along the left equipment wall. Visually inspect and don Class 0 rubber insulating gloves (1,000V rated) with leather outer protectors and ANSI Z87.1 eye protection.",
+                    "Notify the control area partner, rotate the main disconnect handle to OFF, apply personal lockout hasp, red padlock, and signed danger tag ('DO NOT OPERATE - MAINTENANCE IN PROGRESS').",
+                    "Bleed secondary pneumatic line air pressure at the diverter regulator down to 0 psi and insert mechanical lock blocks under raised counterweights.",
+                    "Perform the Three-Point Live-Dead-Live physical meter test using a Fluke DMM: (1) Test known live receptacle voltage; (2) Test L1-L2, L2-L3, L1-L3, lines-to-ground, and VFD DC Bus (+DC to -DC) terminals; (3) Immediately re-test known live receptacle.",
+                    "Execute the manual 'Try Step' by pressing the conveyor start push button to physically verify zero motion and total energy isolation."
+                ],
+                callout: {
+                    type: "danger",
+                    title: "NFPA 70E Life Safety Protocol",
+                    text: "A meter test is invalid if the instrument is not proven functional on a known live source immediately before and after checking de-energization. Always verify VFD DC bus capacitors read 0.0 VDC."
+                }
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                zone: "Zone 3: Conveyor Sorting Trainer",
+                equip: "PCT-200-6-AP10 & Tool Set",
+                desc: "Perform static, de-energized preventive maintenance inspections using paper schematic E-644-01 to ensure mechanical alignment and electrical termination integrity.",
+                tasks: [
+                    "Inspect conveyor belt tracking, drive pulley alignment, and return idler clearances. Measure center belt deflection with a tape measure to verify nominal tension.",
+                    "Check motor foot mounting bolts and pillow block bearing hardware for tightness using a calibrated torque screwdriver.",
+                    "Trace physical control wiring against schematic E-644-01. Inspect DIN-rail terminal blocks for stripped wires, loose clamping screws, or insulation creep.",
+                    "Verify thermal overload relay (OL) adjustment dials match the motor nameplate Full Load Amps (FLA: 2.4A).",
+                    "Inspect VFD ventilation grates and clean cooling fan foam air filters to prevent internal thermal throttling."
+                ],
+                callout: {
+                    type: "formula",
+                    title: "Mechanical Velocity Check Reference",
+                    text: "Nominal Belt Speed Baseline: v = d &divide; t &nbsp;|&nbsp; 600 mm &divide; 4.0 s = 150 mm/s"
+                }
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                zone: "Zone 3: Conveyor Sorting Trainer",
+                equip: "IR Imager & Non-Contact Pyrometer",
+                desc: "Re-energize the sorting line under normal operational load for 10 minutes, conduct infrared thermal scans of all high-stress junctions, and assign NETA severity ratings.",
+                tasks: [
+                    "Remove LOTO locks, clear the service aisle, notify desk partners, and re-energize the system to run under load for a 10-minute thermal stabilization cycle.",
+                    "Measure the ambient facility temperature (Tambient) using the IR thermometer against an unheated calibration surface.",
+                    "Scan motor bearing housings (drive end and non-drive end) and VFD electrical terminals using the handheld infrared camera.",
+                    "Calculate the temperature differential: &Delta;T = Tmeasured - Tambient.",
+                    "Compare &Delta;T against the NETA standard: &Delta;T 1&deg;C-10&deg;C = Class 1 (Minor); 11&deg;C-20&deg;C = Class 2 (Intermediate); 21&deg;C-40&deg;C = Class 3 (Serious / High Priority); &gt;40&deg;C = Class 4 (Critical Hazard)."
+                ],
+                callout: {
+                    type: "formula",
+                    title: "Predictive Temperature Differential Formula",
+                    text: "&Delta;T = T_measured - T_ambient &nbsp;&rarr;&nbsp; 58.0&deg;C - 22.0&deg;C = 36.0&deg;C (&Delta;T &rarr; NETA Class 3 Serious Defect)"
+                }
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                zone: "Zone 1: Learner Desk Area",
+                equip: "Diagnostic Terminal & Schematic E-644-01",
+                desc: "Extract VFD fault histories, utilize an AI assistant to evaluate potential failure modes, and independently verify diagnostic recommendations against physical prints and DMM measurements.",
+                tasks: [
+                    "Access the VFD diagnostic interface to retrieve error code logs (e.g., fault code 'F007: Motor Overload').",
+                    "Draft an intentional, structured prompt into an AI assistant: 'VFD reports fault F007 on a 2.4A FLA conveyor motor under continuous operation. Provide a 3-tier troubleshooting root-cause tree covering mechanical, electrical, and control logic.'",
+                    "Analyze the AI output and cross-reference every suggested fault hypothesis against schematic E-644-01 wire runs and contactor blocks.",
+                    "Execute physical validation: manually spin de-energized rollers to rule out mechanical seizure, test motor winding phase resistance balance with a DMM, and inspect overload relay terminal T2.",
+                    "Document the physical root cause: confirm a loose contact on terminal T2 causing single-phase current imbalance under dynamic load, disproving an erroneous AI hypothesis of bad motor bearings."
+                ],
+                callout: {
+                    type: "ai-verify",
+                    title: "Human-in-the-Loop AI Verification Standard",
+                    text: "Unverified AI diagnostics represent an actionable safety and operational liability. Technicians must physically confirm every AI hypothesis against schematics and calibrated DMM test results before altering hardware."
+                }
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                zone: "Zone 1: Learner Desk Area",
+                equip: "Work Order WO-LAB-643-11 & LMS Portal",
+                desc: "Complete all formal work order entries following strict GDP/GMP guidelines, obtain instructor sign-off, and submit technical reflections.",
+                tasks: [
+                    "Transcribe all quantitative findings (belt speed, motor winding resistance, DMM verify readings, &Delta;T calculations) onto Work Order WO-LAB-643-11.",
+                    "Apply standard GDP correction protocol for any logging errors: draw a single horizontal strike-through line, write the correct value adjacent, and add your initials with the current date (e.g., 2.4A [JD 11/03/26]). No correction fluid or erasures allowed.",
+                    "Verify all inspection checkboxes are completed and obtain facilitator sign-off signature at the desk.",
+                    "Compose the required technical reflection addressing: (1) Operational contrast between PM and PdM maintenance logic; (2) The life-safety role of the 3-point Live-Dead-Live protocol; (3) The necessity of human physical verification when using an AI diagnostic assistant.",
+                    "Return all hand tools to Zone 3 locking storage cabinets and re-dock VR headsets in the charging station."
+                ],
+                callout: {
+                    type: "warning",
+                    title: "GDP Audit Compliance Notice",
+                    text: "All industrial maintenance logs are legal records. Entries must be recorded contemporaneously in black or blue ink, without blank cells or obscured text."
+                }
+            }
+        ];
+
+        let currentPhase = 0;
+
+        const elTitle = document.getElementById('phaseTitle');
+        const elZone = document.getElementById('zoneBadge');
+        const elEquip = document.getElementById('equipBadge');
+        const elDetails = document.getElementById('phaseDetails');
+        const elProgress = document.getElementById('progressFill');
+        const elCounter = document.getElementById('stepCounter');
+        const elPrev = document.getElementById('btnPrev');
+        const elNext = document.getElementById('btnNext');
+        const pillContainer = document.getElementById('stepPillContainer');
+
+        function renderPhase() {
+            const data = phases[currentPhase];
+
+            // Update Metadata & Content
+            elTitle.innerText = data.title;
+            elZone.innerText = data.zone;
+            elEquip.innerText = data.equip;
+
+            // Generate HTML for Tasks & Callout
+            let tasksHtml = '<p class="section-desc">' + data.desc + '</p><ul class="task-list">';
+            data.tasks.forEach(task => {
+                tasksHtml += `<li class="task-item">${task}</li>`;
+            });
+            tasksHtml += '</ul>';
+
+            if (data.callout) {
+                tasksHtml += `
+                    <div class="callout-box ${data.callout.type}">
+                        <span class="callout-title">${data.callout.title}</span>
+                        ${data.callout.text}
+                    </div>
+                `;
+            }
+
+            elDetails.innerHTML = tasksHtml;
+
+            // Update Progress Bar & Counter
+            const progressPct = ((currentPhase + 1) / phases.length) * 100;
+            elProgress.style.width = progressPct + '%';
+            elCounter.innerText = `Phase ${currentPhase + 1} of ${phases.length}`;
+
+            // Update Step Indicators
+            const pills = pillContainer.getElementsByClassName('step-pill');
+            for (let i = 0; i < pills.length; i++) {
+                pills[i].classList.remove('active');
+                if (i === currentPhase) {
+                    pills[i].classList.add('active');
+                }
+            }
+
+            // Update Buttons
+            elPrev.disabled = (currentPhase === 0);
+
+            if (currentPhase === phases.length - 1) {
+                elNext.innerText = "Complete Walkthrough \u2713";
+                elNext.classList.add('finish');
+            } else {
+                elNext.innerText = "Next \u2192";
+                elNext.classList.remove('finish');
+            }
+        }
+
+        function changePhase(direction) {
+            const nextIdx = currentPhase + direction;
+            if (nextIdx >= 0 && nextIdx < phases.length) {
+                currentPhase = nextIdx;
+                renderPhase();
+            } else if (nextIdx === phases.length) {
+                alert("Walkthrough Complete! Secure all tools, verify GDP records with your instructor, and proceed to the Exit Ticket.");
+            }
+        }
+
+        function jumpToPhase(index) {
+            if (index >= 0 && index < phases.length) {
+                currentPhase = index;
+                renderPhase();
+            }
+        }
+
+        // Keyboard Navigation Support (WCAG 2.1 AA)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                changePhase(1);
+            } else if (event.key === 'ArrowLeft') {
+                changePhase(-1);
+            }
+        });
+
+        // Initial Load
+        renderPhase();
+    </script>
+</body>
+</html>

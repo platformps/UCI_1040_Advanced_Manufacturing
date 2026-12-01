@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submodule 640.3: VFD Connect & Configure Walkthrough</title>
+    <style>
+        /* WCAG 2.1 AA Compliant Color Palette & Reset */
+        :root {
+            --primary-bg: #f4f7f6;
+            --container-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #4a5568;
+            --accent-color: #0056b3;
+            --accent-hover: #004494;
+            --border-color: #e2e8f0;
+            --progress-bg: #edf2f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Centered Modern Container */
+        #app-container {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Progress Bar */
+        header {
+            background-color: var(--container-bg);
+            padding: 2rem 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: var(--progress-bg);
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 16.66%; /* Default Phase 1 */
+            transition: width 0.4s ease-in-out;
+        }
+
+        /* Main Content Area */
+        main {
+            padding: 2rem;
+            flex-grow: 1;
+            min-height: 320px;
+        }
+
+        #phase-title {
+            font-size: 1.75rem;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        #phase-content {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        #phase-content p {
+            margin-bottom: 1.25rem;
+        }
+
+        #phase-content .location-badge {
+            display: inline-block;
+            background-color: var(--progress-bg);
+            color: var(--accent-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .math-block {
+            background-color: var(--progress-bg);
+            padding: 1rem;
+            border-left: 4px solid var(--accent-color);
+            font-family: monospace;
+            font-size: 1.1rem;
+            margin: 1rem 0;
+        }
+
+        /* Navigation Footer */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            background-color: var(--primary-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        /* Focus states for accessibility */
+        button:focus-visible {
+            outline: 3px solid #63b3ed;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container" role="main" aria-live="polite">
+        <header>
+            <h1>Lesson 640.3: VFD Connect & Configure</h1>
+            <div class="progress-container" aria-hidden="true">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </header>
+
+        <main>
+            <h2 id="phase-title">Loading...</h2>
+            <div id="phase-content"></div>
+        </main>
+
+        <footer>
+            <button id="prev-btn" aria-label="Go to previous phase">Previous</button>
+            <button id="next-btn" aria-label="Go to next phase">Next</button>
+        </footer>
+    </div>
+
+    <script>
+        // Phase Data
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                content: `
+                    <span class="location-badge">Location: Zone 2 (VR Simulation Footprint)</span>
+                    <p>Before touching the physical trainers, transition to your assigned 6.5' x 6.5' individual VR zone. Verify your guardian boundary is clear of the classroom service aisles.</p>
+                    <p>Calibrate your Meta Quest 3 headset and complete the virtual walkthrough. You must successfully locate the conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and familiarize yourself with the thermal camera color controls within the simulation.</p>
+                `
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                content: `
+                    <span class="location-badge">Location: Zone 3 (Perimeter Hardware Rigs)</span>
+                    <p>Respecting the Arc Flash Boundary, don your Class 0 PPE. Execute strict Lockout/Tagout (LOTO) energy isolation on the tabletop trainer's main disconnect switch.</p>
+                    <p>Using your digital multimeter, perform a mandatory three-point Live-Dead-Live physical meter test. You must verify zero energy across the AC supply terminals, the load contacts, and crucially, the VFD DC bus terminals to ensure all stored capacitor energy has safely dissipated.</p>
+                `
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                content: `
+                    <span class="location-badge">Location: Zone 1 (Learner Desk) & Zone 3 (Hardware Rigs)</span>
+                    <p>Retrieve schematic <strong>E-644-01</strong>. Perform static preventive maintenance (PM) checks on the de-energized tabletop trainer.</p>
+                    <p>Systematically inspect the conveyor belt alignment and motor mounting tightness. Verify the physical integrity of the terminal block connections, torque the overload relay screws to spec, and check the VFD cooling fan filters for simulated particulate buildup.</p>
+                `
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                content: `
+                    <span class="location-badge">Location: Zone 3 (Perimeter Hardware Rigs)</span>
+                    <p>Remove LOTO locks, clear the area, and re-energize the conveyor trainer. Allow it to run under normal load for 10 minutes.</p>
+                    <p>Using infrared thermal imagers and IR thermometer guns, scan the electrical terminals and motor bearings. Calculate the temperature differential to assign NETA thermal severity classes using the standard formula:</p>
+                    <div class="math-block">
+                        &Delta;T = T<sub>measured</sub> - T<sub>ambient</sub>
+                    </div>
+                    <p><em>Example: If your bearing measures 105&deg;F in a 72&deg;F room, your &Delta;T is 33&deg;F.</em></p>
+                `
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis & Schematic Verification",
+                content: `
+                    <span class="location-badge">Location: Zone 1 (Learner Desk Area)</span>
+                    <p>Extract the VFD error code logs from the trainer interface (Simulated Code: <strong>F007 Motor Overload</strong>).</p>
+                    <p>Prompt an AI assistant on your laptop to generate potential root causes for this specific VFD fault. <strong>Critical Verification:</strong> You must physically verify the AI's recommendations against paper schematic <strong>E-644-01</strong> and your live hardware measurements before proceeding with any repair plan.</p>
+                `
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) & Technical Reflection",
+                content: `
+                    <span class="location-badge">Location: Zone 1 (Learner Desk Area)</span>
+                    <p>Record your contemporaneous measurements, inspection checkboxes, and torque values in ink on the formal GDP work order sheets. Obtain your supervisor's (instructor's) sign-off.</p>
+                    <p>Conclude the lab by writing a technical reflection addressing three core points: the logic of PM versus PdM, the necessity of the Live-Dead-Live safety protocols, and why human physical verification of AI output is an absolute requirement in industrial maintenance.</p>
+                `
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        // DOM Elements
+        const titleEl = document.getElementById('phase-title');
+        const contentEl = document.getElementById('phase-content');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Initialize UI
+        function renderPhase() {
+            const phase = phases[currentPhaseIndex];
+            
+            // Update Text Content
+            titleEl.textContent = phase.title;
+            contentEl.innerHTML = phase.content;
+            
+            // Update Progress Bar
+            const progressPercentage = ((currentPhaseIndex + 1) / phases.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Update Button States
+            prevBtn.disabled = currentPhaseIndex === 0;
+            
+            if (currentPhaseIndex === phases.length - 1) {
+                nextBtn.textContent = "Finish";
+                nextBtn.disabled = true; // Disable if you don't want it to loop or go further
+            } else {
+                nextBtn.textContent = "Next";
+                nextBtn.disabled = false;
+            }
+        }
+
+        // Event Listeners
+        prevBtn.addEventListener('click', () => {
+            if (currentPhaseIndex > 0) {
+                currentPhaseIndex--;
+                renderPhase();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPhaseIndex < phases.length - 1) {
+                currentPhaseIndex++;
+                renderPhase();
+            }
+        });
+
+        // Initial Render
+        renderPhase();
+    </script>
+</body>
+</html>

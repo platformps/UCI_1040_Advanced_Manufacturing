@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLAB 636.1 - Fluid Power & Conveyor Systems Walkthrough</title>
+    <style>
+        :root {
+            --ps-blue: #0033a0;
+            --ps-orange: #ea6820;
+            --ps-light-gray: #f4f7f6;
+            --ps-dark-text: #333333;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--ps-light-gray);
+            color: var(--ps-dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .demo-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--ps-blue);
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            color: #666;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar-container {
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--ps-orange);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+
+        .phase-indicator {
+            text-align: right;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--ps-blue);
+            margin-top: 8px;
+        }
+
+        .content-area {
+            background-color: var(--ps-light-gray);
+            border-left: 5px solid var(--ps-orange);
+            padding: 25px;
+            border-radius: 0 8px 8px 0;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .content-area h2 {
+            margin-top: 0;
+            color: var(--ps-blue);
+            font-size: 1.4rem;
+        }
+
+        .content-area p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: var(--ps-blue);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #002277;
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="demo-container">
+        <div class="header">
+            <h1>GLAB 636.1 Walkthrough</h1>
+            <p>Interactive PM & PdM Execution Workflow</p>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="phase-indicator" id="phaseIndicator">Phase 1 of 6</div>
+        </div>
+
+        <div class="content-area">
+            <h2 id="phaseTitle">Loading...</h2>
+            <p id="phaseContent">Loading content...</p>
+        </div>
+
+        <div class="nav-buttons">
+            <button id="prevBtn" onclick="navigate(-1)" disabled>Previous</button>
+            <button id="nextBtn" onclick="navigate(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                content: "<strong>Transition to Zone 2 (VR Simulation Grid).</strong> Retrieve and calibrate your assigned Meta Quest 3 VR headset from the VR Flight Case Charging Station. Ensure you stay within the 6.5' x 6.5' marked boundaries. Complete a virtual walkthrough to physically locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                content: "<strong>Transition to Zone 3 (Perimeter Hardware Rigs).</strong> Stop at the Arc Flash Boundary (Zone 4) to don Class 0 PPE. Execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch. Using your digital multimeter, perform a three-point Live-Dead-Live physical meter test across the AC supply terminals, load contacts, and VFD DC bus terminals to verify zero energy."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                content: "With the system safely isolated, perform static preventive maintenance checks utilizing paper schematic <strong>E-644-01</strong>. Inspect the conveyor belt alignment and motor mounting tightness. Verify the connections on the terminal blocks and the seating of the overload relay screws. Inspect and clear the VFD cooling fan filters."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                content: "Clear the Arc Flash Boundary, remove LOTO, and re-energize the conveyor under normal load for 10 minutes. Scan the electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns. Calculate temperature differentials (<strong>&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub></strong>) to assign NETA thermal severity classes."
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                content: "Extract the VFD error code logs (e.g., F007 Motor Overload). <strong>Transition to Zone 1 (Learner Desk Area)</strong> and prompt an AI diagnostic assistant for potential root causes. Critically: physically verify the AI's recommendations against schematic E-644-01 and live hardware measurements before attempting any repairs."
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                content: "At your Zone 1 learner desk, record all contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets in black ink. Conclude with a written reflection detailing the logic of PM versus PdM, the strict necessity of the Live-Dead-Live safety protocol, and why human verification of AI logs is a mandatory standard."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        const titleEl = document.getElementById('phaseTitle');
+        const contentEl = document.getElementById('phaseContent');
+        const progressEl = document.getElementById('progressBar');
+        const indicatorEl = document.getElementById('phaseIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateUI() {
+            const phase = phases[currentPhaseIndex];
+            
+            // Update Text Content
+            titleEl.innerHTML = phase.title;
+            contentEl.innerHTML = phase.content;
+            
+            // Update Progress Bar & Indicator
+            const progressPercentage = ((currentPhaseIndex + 1) / phases.length) * 100;
+            progressEl.style.width = `${progressPercentage}%`;
+            indicatorEl.innerText = `Phase ${currentPhaseIndex + 1} of ${phases.length}`;
+            
+            // Update Button States
+            prevBtn.disabled = currentPhaseIndex === 0;
+            nextBtn.disabled = currentPhaseIndex === phases.length - 1;
+        }
+
+        function navigate(direction) {
+            currentPhaseIndex += direction;
+            
+            // Boundary checks
+            if (currentPhaseIndex < 0) currentPhaseIndex = 0;
+            if (currentPhaseIndex >= phases.length) currentPhaseIndex = phases.length - 1;
+            
+            updateUI();
+        }
+
+        // Initialize the UI on load
+        updateUI();
+    </script>
+</body>
+</html>

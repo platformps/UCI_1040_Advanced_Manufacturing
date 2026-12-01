@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submodule 641.4: Pre-Lab & Diagnostics Walkthrough</title>
+    <style>
+        /* WCAG 2.1 AA Compliant High-Contrast Palette */
+        :root {
+            --primary-blue: #003A70;
+            --accent-blue: #0072CE;
+            --background: #F4F7F6;
+            --card-bg: #FFFFFF;
+            --text-main: #212121;
+            --text-muted: #595959;
+            --border-light: #E0E0E0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .walkthrough-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            border-top: 6px solid var(--primary-blue);
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-section h1 {
+            color: var(--primary-blue);
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: var(--border-light);
+            border-radius: 8px;
+            height: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-blue);
+            width: 16.66%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Content Area */
+        .content-area {
+            min-height: 220px;
+            padding: 20px;
+            background-color: #FAFAFA;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .phase-title {
+            color: var(--primary-blue);
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 10px;
+        }
+
+        .phase-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .equation {
+            display: inline-block;
+            background-color: #E8F0FE;
+            color: var(--primary-blue);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Navigation Buttons */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background-color: var(--primary-blue);
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            outline: none;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: var(--accent-blue);
+        }
+
+        .nav-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .nav-btn:disabled {
+            background-color: #BDBDBD;
+            cursor: not-allowed;
+        }
+        
+        /* Accessibility Focus Outline */
+        .nav-btn:focus-visible {
+            outline: 3px solid #FF9800;
+            outline-offset: 2px;
+        }
+
+        #step-indicator {
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="walkthrough-container">
+        <div class="header-section">
+            <h1>Submodule 641.4: Sensor and Actuator Diagnostics</h1>
+            <p>Interactive Learner Walkthrough &mdash; UCI 1040.1</p>
+        </div>
+
+        <div class="progress-container" aria-label="Progress through phases">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="content-area" aria-live="polite">
+            <h2 class="phase-title" id="phase-title">Loading...</h2>
+            <p class="phase-description" id="phase-description">Please wait while the simulation loads.</p>
+        </div>
+
+        <div class="btn-group">
+            <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" aria-label="Previous Phase">Previous</button>
+            <span id="step-indicator">Phase 1 of 6</span>
+            <button class="nav-btn" id="next-btn" onclick="navigate(1)" aria-label="Next Phase">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                description: "During your 15-minute Pre-Lab Tech Onboarding block, retrieve a Meta Quest 3 VR headset from the VR Flight Case Charging & Cleaning Station. Proceed to your marked 6.5' x 6.5' individual VR zone (Zone 2). Calibrate your headset and complete the virtual walkthrough to physically locate the conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls within the simulated plant environment."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                description: "Transition to the perimeter hardware rigs (Zone 3). Don your Class 0 PPE before approaching the Arc Flash Boundary. Execute strict Lockout/Tagout (LOTO) energy isolation on the main disconnect switch. Using your digital multimeter, perform a three-point Live-Dead-Live physical meter test across the AC supply terminals, load contacts, and VFD DC bus terminals to verify a zero-energy state."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                description: "Return to your Tabletop Workstation (Zone 1) and reference paper schematic E-644-01. Perform static preventive maintenance checks. You will physically inspect the conveyor belt alignment, verify motor mounting tightness, check terminal block connections, ensure overload relay screws are torqued, and inspect the VFD cooling fan filters for obstructions."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                description: "With instructor authorization, re-energize the conveyor under normal load for 10 minutes. Scan electrical terminals and motor bearings using infrared thermal imagers and IR thermometer guns. Calculate the temperature differential using the formula <span class='equation'>&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub></span>, and assign NETA thermal severity classes to any detected anomalies."
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                description: "Extract the VFD error code logs, isolating a recent 'F007 Motor Overload' fault. Prompt an AI diagnostic assistant for potential root causes. Under the AI Integrity Rubric's <em>Verification & Human Judgment</em> standard, you must physically verify the AI's recommendations against schematic E-644-01 and live hardware measurements before making any repairs."
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                description: "Return to your desk station to finalize documentation. Record your contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets. Conclude with a written reflection comparing PM versus PdM logic, the necessity of the Live-Dead-Live safety protocol, and why human verification of AI logs is mandatory in the field."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        const phaseTitle = document.getElementById('phase-title');
+        const phaseDescription = document.getElementById('phase-description');
+        const progressFill = document.getElementById('progress-fill');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const stepIndicator = document.getElementById('step-indicator');
+
+        function updateUI() {
+            const phase = phases[currentPhaseIndex];
+            
+            // Update Text Content
+            phaseTitle.innerHTML = phase.title;
+            phaseDescription.innerHTML = phase.description;
+            
+            // Update Progress Bar (1-based index / total phases)
+            const progressPercentage = ((currentPhaseIndex + 1) / phases.length) * 100;
+            progressFill.style.width = progressPercentage + '%';
+            
+            // Update Step Indicator
+            stepIndicator.innerText = `Phase ${currentPhaseIndex + 1} of ${phases.length}`;
+
+            // Update Button States
+            prevBtn.disabled = currentPhaseIndex === 0;
+            nextBtn.disabled = currentPhaseIndex === phases.length - 1;
+        }
+
+        function navigate(direction) {
+            const newIndex = currentPhaseIndex + direction;
+            if (newIndex >= 0 && newIndex < phases.length) {
+                currentPhaseIndex = newIndex;
+                updateUI();
+            }
+        }
+
+        // Initialize first phase on load
+        document.addEventListener('DOMContentLoaded', updateUI);
+    </script>
+
+</body>
+</html>

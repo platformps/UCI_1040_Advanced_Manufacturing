@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLAB 643.3.1: Conveyor & Motor Diagnostic Walkthrough</title>
+  <style>
+    :root {
+      --ps-navy: #0a192f;
+      --ps-navy-dark: #060d1a;
+      --ps-blue: #004d99;
+      --ps-light-blue: #0284c7;
+      --ps-accent: #0ea5e9;
+      --ps-amber: #d97706;
+      --ps-green: #059669;
+      --ps-red: #dc2626;
+      --bg-slate: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --radius: 10px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .walkthrough-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 920px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+    }
+
+    /* Header Section */
+    .header-bar {
+      background: var(--ps-navy);
+      color: #ffffff;
+      padding: 22px 30px;
+      border-bottom: 3px solid var(--ps-accent);
+    }
+
+    .badge-course {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(14, 165, 233, 0.18);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    .header-bar h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .header-subtitle {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Top Progress Bar & Stepper */
+    .progress-wrapper {
+      background: #ffffff;
+      padding: 16px 30px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ps-blue), var(--ps-accent));
+      width: 16.66%;
+      transition: width 0.35s ease-in-out;
+    }
+
+    .phase-steps-indicator {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-pill.active {
+      background: #e0f2fe;
+      color: var(--ps-blue);
+      border-color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .step-pill.completed {
+      background: #f0fdf4;
+      color: var(--ps-green);
+      border-color: #bbf7d0;
+    }
+
+    /* Main Content Area */
+    .phase-content-area {
+      flex: 1;
+      padding: 28px 30px;
+      overflow-y: auto;
+      max-height: 520px;
+    }
+
+    .phase-header-group {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+    }
+
+    .phase-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ps-light-blue);
+      margin-bottom: 4px;
+    }
+
+    .phase-heading {
+      font-size: 1.4rem;
+      color: var(--text-main);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .phase-overview-lead {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* Structured Detail Layout */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .detail-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .detail-card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ps-navy);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-card ul {
+      list-style-type: none;
+    }
+
+    .detail-card li {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .detail-card li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: var(--ps-light-blue);
+      font-weight: bold;
+    }
+
+    /* Tables & Calculation Callouts */
+    .table-container {
+      margin-top: 16px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .callout-box {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border-left: 4px solid var(--ps-light-blue);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #1e40af;
+    }
+
+    .callout-box.warning {
+      background: #fffbeb;
+      border-left-color: var(--ps-amber);
+      color: #92400e;
+    }
+
+    .formula-badge {
+      display: inline-block;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Footer Controls */
+    .footer-nav {
+      background: #f8fafc;
+      padding: 16px 30px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .counter-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      padding: 10px 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:focus {
+      outline: 2px solid var(--ps-accent);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .btn-primary {
+      background: var(--ps-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #003870;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 680px) {
+      .header-bar {
+        padding: 18px 20px;
+      }
+      .progress-wrapper {
+        padding: 12px 20px;
+      }
+      .phase-content-area {
+        padding: 20px;
+      }
+      .footer-nav {
+        padding: 14px 20px;
+      }
+      .phase-steps-indicator span:not(.active) {
+        display: none;
+      }
+      .step-pill.active {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="walkthrough-card" role="region" aria-label="Student Walkthrough Presentation">
+    <!-- Header -->
+    <header class="header-bar">
+      <div class="badge-course">UCI 1040.1 • Module 643 Conveyors and Robotics</div>
+      <h1>Submodule 643.3: Interactive Technical Walkthrough</h1>
+      <div class="header-subtitle">Standard Operating Procedure, Safety Isolation & Predictive Maintenance Guide</div>
+    </header>
+
+    <!-- Top Progress Bar & Stepper -->
+    <div class="progress-wrapper">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="phase-steps-indicator" id="phasePills" aria-hidden="true">
+        <div class="step-pill active" data-step="0">1. VR Orientation</div>
+        <div class="step-pill" data-step="1">2. LOTO & Safety</div>
+        <div class="step-pill" data-step="2">3. Visual PM</div>
+        <div class="step-pill" data-step="3">4. PdM Thermal Audit</div>
+        <div class="step-pill" data-step="4">5. AI Log & Schematic</div>
+        <div class="step-pill" data-step="5">6. GDP Logging</div>
+      </div>
+    </div>
+
+    <!-- Active Phase Body -->
+    <article class="phase-content-area" id="phaseContent" aria-live="polite">
+      <!-- Dynamic Injection -->
+    </article>
+
+    <!-- Footer Controls -->
+    <footer class="footer-nav">
+      <span class="counter-text" id="phaseCounter">Phase 1 of 6</span>
+      <div class="btn-group">
+        <button class="nav-btn btn-secondary" id="btnPrev" disabled aria-label="Go to previous phase">
+          &larr; Previous
+        </button>
+        <button class="nav-btn btn-primary" id="btnNext" aria-label="Go to next phase">
+          Next &rarr;
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const phases = [
+      {
+        phaseNum: "Phase 1",
+        title: "Pre-Lab Virtual Reality (VR) Orientation",
+        overview: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls.",
+        cards: [
+          {
+            title: "Hardware Calibration & Zone Safety",
+            items: [
+              "Retrieve Meta Quest 3 from the VR Flight Case Charging & Cleaning Station; confirm battery charge is at ≥ 80%.",
+              "Sanitize facial interface and lenses with approved non-abrasive optical wipes; let air-dry for 30 seconds.",
+              "Step into assigned 6.5 ft × 6.5 ft VR zone (Zone 2) and calibrate the Guardian floor boundary to match floor tape markings.",
+              "Adjust the mechanical Interpupillary Distance (IPD) dial on the headset base until text and instrument scales render without blur or color fringing."
+            ]
+          },
+          {
+            title: "Virtual Landmark Verification Targets",
+            items: [
+              "Locate Drive-End (DE) and Non-Drive-End (NDE) pillow block bearing housings on the conveyor roller bed.",
+              "Identify the motor terminal junction box and inspect virtual conduit gland, line connections (T1, T2, T3), and PE ground lug.",
+              "Access the virtual VFD digital keypad (HIM) menu path: Diagnostics &rarr; Fault History &rarr; Recent Faults.",
+              "Toggle virtual infrared camera palette controls (Ironbow vs. Grayscale) and set target surface emissivity (ε = 0.95)."
+            ]
+          }
+        ],
+        callout: {
+          type: "info",
+          text: "<strong>Spatial Clearance Protocol:</strong> Maintain physical awareness within marked boundaries. Service aisles must remain 3 to 4 feet clear of all backpacks, laptops, and stools at all times."
+        }
+      },
+      {
+        phaseNum: "Phase 2",
+        title: "Electrical Safety Isolation, LOTO, and Voltage Verification",
+        overview: "Don Class 0 PPE, execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch, and perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter.",
+        cards: [
+          {
+            title: "PPE Inspection & LOTO Execution",
+            items: [
+              "Cross the Arc Flash Boundary along the left equipment wall only after donning ANSI Z87.1 safety glasses and NFPA 70E rated apparel.",
+              "Inspect 1,000V Class 0 electrical safety rubber gloves; perform manual roll-up air leak test to verify dielectric integrity before donning leather outer protectors.",
+              "Rotate the main disconnect switch handle on the conveyor sorting trainer (PCT-200-6-AP10) to the OFF position.",
+              "Attach personal red lockout padlock, multi-lock hasp, and completed Danger Tag with technician name, contact, and date."
+            ]
+          },
+          {
+            title: "Three-Point Live-Dead-Live Protocol",
+            items: [
+              "<strong>Step 1 (Live Proving):</strong> Verify digital multimeter (CAT III 600V) on a known energized proving unit; confirm proper display and lead continuity.",
+              "<strong>Step 2 (Dead Verification):</strong> Test Line terminals Phase-to-Phase (L1-L2, L2-L3, L1-L3) and Phase-to-Ground. Test Load contacts (T1, T2, T3). Measure VFD DC bus terminals (DC+ to DC-) to confirm stored filter capacitor energy has bled down (< 5V DC).",
+              "<strong>Step 3 (Live Re-Proving):</strong> Immediately re-verify multimeter against the known energized proving unit to guarantee internal meter fuse did not blow during testing."
+            ]
+          }
+        ],
+        callout: {
+          type: "warning",
+          text: "<strong>Zero Energy Mandate:</strong> Circuits are legally live until the complete 3-point Live-Dead-Live test confirms zero energy state across both AC power conductors and VFD internal DC bus storage capacitors."
+        }
+      },
+      {
+        phaseNum: "Phase 3",
+        title: "Visual Mechanical and Electrical Preventive Maintenance (PM)",
+        overview: "Perform static preventive maintenance checks using schematic E-644-01, inspecting conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters.",
+        cards: [
+          {
+            title: "Mechanical Preventive Maintenance",
+            items: [
+              "Inspect conveyor belt tracking along drive and idler drums; verify uniform gap clearance without edge curling or bracket rubbing.",
+              "Measure belt tension deflection at mid-span; ensure deflection meets nominal 10 mm specification under firm thumb pressure.",
+              "Inspect motor and gearbox mounting foot fasteners; verify torque against manufacturer specification (10 N·m) using calibrated hand tools.",
+              "Inspect drive drum lagging and idler roller surfaces for particulate contamination, oil film, or grooving."
+            ]
+          },
+          {
+            title: "Electrical Preventive Maintenance (Schematic E-644-01)",
+            items: [
+              "Cross-reference blueprint schematic E-644-01 terminal numbering against physical DIN-rail terminal blocks TB101-1 through TB101-12.",
+              "Perform a mechanical tug test on control and power conductors to identify loose terminations caused by operational vibration.",
+              "Verify thermal overload relay trip dial setting matches motor nameplate Full Load Amperage (FLA = 2.9A).",
+              "Inspect VFD chassis cooling fan grille and clean/replace washable particulate intake filter mats."
+            ]
+          }
+        ],
+        callout: {
+          type: "info",
+          text: "<strong>Blueprint Integrity:</strong> All physical wiring must match revision E-644-01. Never modify or bypass terminal jumpers without supervisor engineering authorization and documented change logging."
+        }
+      },
+      {
+        phaseNum: "Phase 4",
+        title: "Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+        overview: "Re-energize the conveyor under normal load for 10 minutes, scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns, calculate temperature differentials (ΔT = T_measured - T_ambient), and assign NETA thermal severity classes.",
+        cards: [
+          {
+            title: "PdM Operational Thermal Audit",
+            items: [
+              "Confirm tools and personnel are clear of the belt; remove personal LOTO padlock and re-energize conveyor system.",
+              "Run conveyor under normal sorting load for 10 minutes to reach steady-state thermal operating equilibrium.",
+              "Scan main disconnect lugs, contactor line/load terminals, VFD output terminals, and motor bearing housings using an IR thermal imager (ε = 0.95).",
+              "Record ambient room temperature (T_ambient) at the Learner Desk Area and component hot-spot temperature (T_measured)."
+            ]
+          },
+          {
+            title: "Thermal Differential Calculation",
+            items: [
+              "Calculate temperature differential: <span class='formula-badge'>ΔT = T_measured - T_ambient</span>",
+              "<strong>Worked Calculation:</strong> With ambient room temp at 22°C and Phase B terminal lug measured at 47°C: <span class='formula-badge'>ΔT = 47°C - 22°C = 25°C</span>",
+              "Cross-reference calculated ΔT against NETA Maintenance Testing Specifications to assign component severity rating.",
+              "Prioritize corrective maintenance work order generation based on assigned severity classification."
+            ]
+          }
+        ],
+        tableData: {
+          headers: ["NETA Severity Class", "Temperature Differential (ΔT)", "Recommended Action"],
+          rows: [
+            ["Class 1 (Minor / Priority 4)", "1°C – 10°C over ambient", "Possible deficiency; monitor during next routine preventive maintenance cycle."],
+            ["Class 2 (Moderate / Priority 3)", "11°C – 20°C over ambient", "Indicates deficiency; schedule corrective maintenance at next planned shift window."],
+            ["Class 3 (Serious / Priority 2)", "21°C – 40°C over ambient", "Major deficiency; initiate corrective repair within 24 to 48 operational hours."],
+            ["Class 4 (Critical / Priority 1)", "> 40°C over ambient", "Critical failure hazard; immediate shutdown and component overhaul required."]
+          ]
+        },
+        callout: {
+          type: "info",
+          text: "<strong>Predictive Principle:</strong> Thermography identifies elevated resistive heating and bearing friction before electrical trip events or mechanical seizures cause unscheduled production downtime."
+        }
+      },
+      {
+        phaseNum: "Phase 5",
+        title: "Practical AI Fault Log Analysis and Physical Schematic Verification",
+        overview: "Extract VFD error code logs (F007 Motor Overload), prompt an AI diagnostic assistant for potential root causes, and physically verify AI recommendations against schematic E-644-01 and live hardware measurements before making repairs.",
+        cards: [
+          {
+            title: "VFD Fault Retrieval & AI Diagnostic Query",
+            items: [
+              "Navigate VFD digital keypad parameter log; identify fault code: <strong>F007 (Motor Overload Trip)</strong>.",
+              "Formulate a structured diagnostic query into an AI assistant: include motor nameplate FLA (2.9A), operating current (3.8A), VFD model, and ambient environment.",
+              "Review AI output hypotheses: mechanical roller binding, loose terminal lug causing single-phase overload, stator winding breakdown, or improper acceleration ramp time."
+            ]
+          },
+          {
+            title: "Mandatory Human Physical Verification Gate",
+            items: [
+              "Trace power flow on schematic E-644-01 from VFD output terminals (U, V, W) through local disconnect to motor junction box.",
+              "Perform mechanical verification: isolate power under LOTO, disconnect drive coupling/belt, and spin drive drum and motor shaft by hand to check for mechanical binding.",
+              "Measure motor winding resistance with digital multimeter across T1-T2, T2-T3, and T1-T3 to verify phase balance (expected ~4.2 Ω across all three phases).",
+              "<strong>Golden Rule:</strong> Never replace components or modify drive parameters based on AI suggestions without physical multimeter and schematic verification."
+            ]
+          }
+        ],
+        callout: {
+          type: "warning",
+          text: "<strong>Responsible AI Standard:</strong> An AI assistant generates diagnostic probabilities, not verified facts. The technician owns physical verification and final decision-making."
+        }
+      },
+      {
+        phaseNum: "Phase 6",
+        title: "Good Documentation Practices (GDP) Logging and Technical Reflection",
+        overview: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets, concluding with written reflections on PM versus PdM logic, Live-Dead-Live safety protocols, and AI verification necessity.",
+        cards: [
+          {
+            title: "GDP Work Order Standards",
+            items: [
+              "Record all numerical data contemporaneously in indelible dark ink; record exact engineering units (°C, N·m, Ω, VAC, VDC).",
+              "Execute error corrections using a single horizontal strike-through line (<del>34.2°C</del> 31.8°C), accompanied by technician initials and date (`TC 10/28/26`). Never use correction fluid or obscuring marks.",
+              "Complete all operational checkpoints on Work Order WO-LAB-643-13 and obtain formal Facilitator / Supervisor verification signature."
+            ]
+          },
+          {
+            title: "Technical Synthesis & Reflection Topics",
+            items: [
+              "<strong>PM vs. PdM Logic:</strong> Contrast static scheduled mechanical checks (preventive) with live thermal imaging under load (predictive) in detecting early failure modes.",
+              "<strong>Live-Dead-Live Protocol:</strong> Explain why visual switch disconnect alone is insufficient and how 3-point meter verification prevents electrocution from backfed or stored energy.",
+              "<strong>AI Verification Necessity:</strong> Justify why automated AI recommendations require human schematic and meter verification before executing physical repairs."
+            ]
+          }
+        ],
+        callout: {
+          type: "info",
+          text: "<strong>Compliance Ready:</strong> Complete maintenance logs and GDP sign-offs establish the legal and audit trail necessary to return critical production equipment to service."
+        }
+      }
+    ];
+
+    let currentPhaseIdx = 0;
+
+    const phaseContent = document.getElementById("phaseContent");
+    const progressBar = document.getElementById("progressBar");
+    const phaseCounter = document.getElementById("phaseCounter");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const stepPills = document.querySelectorAll(".step-pill");
+
+    function renderPhase(idx) {
+      const data = phases[idx];
+
+      // Build cards HTML
+      let cardsHtml = "";
+      data.cards.forEach(card => {
+        let listItems = card.items.map(it => `<li>${it}</li>`).join("");
+        cardsHtml += `
+          <div class="detail-card">
+            <h3>${card.title}</h3>
+            <ul>${listItems}</ul>
+          </div>
+        `;
+      });
+
+      // Build table HTML if present
+      let tableHtml = "";
+      if (data.tableData) {
+        let ths = data.tableData.headers.map(h => `<th>${h}</th>`).join("");
+        let trs = data.tableData.rows.map(row => {
+          let tds = row.map(cell => `<td>${cell}</td>`).join("");
+          return `<tr>${tds}</tr>`;
+        }).join("");
+
+        tableHtml = `
+          <div class="table-container">
+            <table>
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Build callout HTML
+      let calloutHtml = "";
+      if (data.callout) {
+        calloutHtml = `
+          <div class="callout-box ${data.callout.type}">
+            ${data.callout.text}
+          </div>
+        `;
+      }
+
+      phaseContent.innerHTML = `
+        <div class="phase-header-group">
+          <div class="phase-tag">${data.phaseNum} Overview</div>
+          <h2 class="phase-heading">${data.title}</h2>
+          <p class="phase-overview-lead">${data.overview}</p>
+        </div>
+        <div class="details-grid">
+          ${cardsHtml}
+        </div>
+        ${tableHtml}
+        ${calloutHtml}
+      `;
+
+      // Update progress bar width
+      const progressPercent = ((idx + 1) / phases.length) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Update stepper pills
+      stepPills.forEach((pill, pIdx) => {
+        pill.classList.remove("active", "completed");
+        if (pIdx === idx) {
+          pill.classList.add("active");
+        } else if (pIdx < idx) {
+          pill.classList.add("completed");
+        }
+      });
+
+      // Update phase counter text
+      phaseCounter.textContent = `Phase ${idx + 1} of ${phases.length}`;
+
+      // Update button states
+      btnPrev.disabled = idx === 0;
+      if (idx === phases.length - 1) {
+        btnNext.textContent = "Restart ↺";
+        btnNext.setAttribute("aria-label", "Restart walkthrough presentation");
+      } else {
+        btnNext.innerHTML = "Next &rarr;";
+        btnNext.setAttribute("aria-label", "Go to next phase");
+      }
+
+      // Scroll content to top
+      phaseContent.scrollTop = 0;
+    }
+
+    // Button event listeners
+    btnPrev.addEventListener("click", () => {
+      if (currentPhaseIdx > 0) {
+        currentPhaseIdx--;
+        renderPhase(currentPhaseIdx);
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentPhaseIdx < phases.length - 1) {
+        currentPhaseIdx++;
+      } else {
+        currentPhaseIdx = 0;
+      }
+      renderPhase(currentPhaseIdx);
+    });
+
+    // Keyboard navigation (Left / Right arrow keys)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        btnNext.click();
+      } else if (e.key === "ArrowLeft" && currentPhaseIdx > 0) {
+        btnPrev.click();
+      }
+    });
+
+    // Initial render
+    renderPhase(0);
+  </script>
+</body>
+</html>

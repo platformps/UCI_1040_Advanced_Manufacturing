@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLAB 636.4 - Troubleshooting, Root Cause Analysis, and Shift Handover Walkthrough</title>
+    <style>
+        :root {
+            --ps-blue: #0033a0;
+            --ps-navy: #002277;
+            --ps-orange: #ea6820;
+            --ps-light-gray: #f4f7f6;
+            --ps-card-bg: #ffffff;
+            --ps-dark-text: #222222;
+            --ps-muted-text: #555555;
+            --ps-border: #dcdfe3;
+            --ps-accent-tint: #fff4ed;
+            --ps-badge-bg: #e8f0fe;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--ps-light-gray);
+            color: var(--ps-dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .demo-container {
+            background-color: var(--ps-card-bg);
+            width: 100%;
+            max-width: 860px;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0, 51, 160, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--ps-border);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header .module-tag {
+            display: inline-block;
+            background-color: var(--ps-accent-tint);
+            color: var(--ps-orange);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(234, 104, 32, 0.25);
+        }
+
+        .header h1 {
+            color: var(--ps-blue);
+            margin: 4px 0 8px 0;
+            font-size: 1.85rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--ps-muted-text);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 25px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ps-blue);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-container {
+            background-color: #e5e9f0;
+            border-radius: 10px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--ps-orange) 0%, #ff8c42 100%);
+            height: 100%;
+            width: 16.66%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        .content-area {
+            background-color: #fafbfc;
+            border-left: 5px solid var(--ps-orange);
+            border-top: 1px solid var(--ps-border);
+            border-right: 1px solid var(--ps-border);
+            border-bottom: 1px solid var(--ps-border);
+            padding: 28px;
+            border-radius: 0 10px 10px 0;
+            min-height: 290px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .phase-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background-color: var(--ps-badge-bg);
+            color: var(--ps-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .content-area h2 {
+            margin: 0 0 16px 0;
+            color: var(--ps-blue);
+            font-size: 1.35rem;
+            line-height: 1.35;
+        }
+
+        .content-area p {
+            font-size: 1.02rem;
+            line-height: 1.65;
+            margin: 0 0 14px 0;
+            color: var(--ps-dark-text);
+        }
+
+        .content-area ul {
+            margin: 0 0 14px 0;
+            padding-left: 22px;
+            color: var(--ps-dark-text);
+        }
+
+        .content-area li {
+            margin-bottom: 8px;
+            line-height: 1.55;
+            font-size: 0.98rem;
+        }
+
+        .callout-box {
+            background-color: #ffffff;
+            border: 1px solid #e0e5eb;
+            border-left: 3px solid var(--ps-blue);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            color: #334155;
+            margin-top: auto;
+        }
+
+        .callout-box strong {
+            color: var(--ps-blue);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background-color: var(--ps-blue);
+            color: #ffffff;
+            border: none;
+            padding: 12px 26px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--ps-navy);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 51, 160, 0.2);
+        }
+
+        .btn:disabled {
+            background-color: #cbd5e1;
+            color: #8896ab;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--ps-blue);
+            border: 2px solid var(--ps-blue);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: #f0f4ff;
+            color: var(--ps-navy);
+        }
+
+        .btn-outline:disabled {
+            border-color: #cbd5e1;
+            color: #8896ab;
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="demo-container" role="region" aria-label="Course Walkthrough Presentation">
+        <div class="header">
+            <span class="module-tag">UCI 1040.1 • Module 636.4</span>
+            <h1>Troubleshooting, Root Cause Analysis & Shift Handover</h1>
+            <p>Student-Facing Guided Laboratory & Interactive Protocol Walkthrough</p>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-meta">
+                <span id="phaseStepBadge">Phase 1 of 6</span>
+                <span id="progressPercent">17% Complete</span>
+            </div>
+            <div class="progress-bar-container" aria-hidden="true">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <main class="content-area" id="contentArea" aria-live="polite">
+            <div class="phase-badge" id="phaseTag">Pre-Lab Orientation</div>
+            <h2 id="phaseTitle">Loading Title...</h2>
+            <div id="phaseBody">Loading content...</div>
+            <div class="callout-box" id="phaseCallout">
+                <strong>Safety & Operational Note:</strong> Initializing system specifications...
+            </div>
+        </main>
+
+        <nav class="nav-buttons" aria-label="Walkthrough navigation">
+            <button class="btn btn-outline" id="prevBtn" onclick="navigate(-1)" disabled aria-label="Go to previous phase">
+                &larr; Previous Phase
+            </button>
+            <button class="btn" id="nextBtn" onclick="navigate(1)" aria-label="Go to next phase">
+                Next Phase &rarr;
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                tag: "Zone 2 • VR Simulation Footprint",
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Diagnostic Simulation & Baseline Mapping",
+                body: `
+                    <p><strong>Transition to Zone 2 (VR Simulation Footprint).</strong> Retrieve an assigned Meta Quest 3 headset from the VR Flight Case Charging & Cleaning Station. Sanitize the face interface and optical lenses using disinfectant wipes. Position yourself centered within your designated 6.5' &times; 6.5' VR boundary zone.</p>
+                    <ul>
+                        <li>Calibrate the IPD wheel until diagnostic menus, pressure scales, and schematic labels render with high visual clarity.</li>
+                        <li>Launch Interplay module: <em>IM301 Hydraulic Troubleshooting</em> (fallback: <em>IM302 Pneumatics Troubleshooting</em>).</li>
+                        <li>Complete the virtual fault simulations: observe cylinder bypass drift under sustained load, recognize acoustic and fluid clues of pump cavitation/aeration, and identify flow restrictions across internal valve orifices.</li>
+                        <li>Map out physical test points and gauge locations on the virtual trainers before handling live equipment.</li>
+                    </ul>
+                `,
+                callout: "<strong>Spatial Clearance Protocol:</strong> Maintain complete presence inside your 6.5' &times; 6.5' marked boundary. Headsets must be removed before entering the 3- to 4-foot service aisles."
+            },
+            {
+                tag: "Zone 3 / 4 • Safety Boundary & Hardware Baseline",
+                title: "Phase 2: Fluid Power Zero-Energy Isolation, LOTO & System Baseline Sweep",
+                body: `
+                    <p><strong>Transition to Zone 3 (Perimeter Hardware Rigs).</strong> Don safety glasses and cut-resistant gloves outside the Zone 4 Arc Flash Boundary along the left wall. Keep the 3- to 4-foot service aisles completely clear of stools, bags, and cables.</p>
+                    <ul>
+                        <li><strong>Lockout/Tagout (LOTO) Application:</strong> Retrieve assigned padlocks and tags from the LOTO Station. Lock out the main pneumatic air shutoff on the SMC SAI2760 and open the manual exhaust dump valve to bleed trapped supply air.</li>
+                        <li><strong>Hydraulic Zero Verification:</strong> Disconnect the electrical supply to the Toolkit HYD-101 power unit, apply a LOTO hasp, and actuate the manual bleed valve to discharge accumulator energy back to the reservoir.</li>
+                        <li><strong>Contemporaneous Baseline Logging:</strong> Verify all physical pressure gauges indicate <strong>0.0 bar</strong> (pneumatic) and <strong>0 psi</strong> (hydraulic). Record baseline status and trouble ticket assignments (TT-4A for pneumatic clamp; TT-4H for hydraulic press) in black ink on the <em>GDP Baseline Sweep Log</em>.</li>
+                    </ul>
+                `,
+                callout: "<strong>Facilitator Sign-Off Checkpoint:</strong> The facilitator must visually verify that both trainers are at a true zero-energy baseline before any line is opened or re-energized."
+            },
+            {
+                tag: "Zone 3 • Hardware Rig (Fluid Power Bench)",
+                title: "Phase 3: Hardware Baseline Commissioning & Delta-P / Force Calculations",
+                body: `
+                    <p>Remove LOTO locks and bring your assigned tabletop trainer to official design specification to establish baseline operational performance against the operator's failing trouble ticket.</p>
+                    <ul>
+                        <li><strong>Pneumatic Clamp Baseline (SAI2760 / Ticket TT-4A):</strong> Restore air supply and set regulator output to the specified <strong>5.0 bar (~73 psi)</strong>, contrasting with the failing 'as-found' 2.5 bar (~36 psi). Cycle the actuator and record dynamic pressure.</li>
+                        <li><strong>Hydraulic Press Baseline (HYD-101 / Ticket TT-4H):</strong> Energize the hydraulic power unit. Deadhead the cylinder at full stroke and set the main relief valve to the specified <strong>250 psi (&plusmn;25 psi)</strong>, contrasting with the failing 150 psi ticket reading. Confirm pump flow rate measures 1.0 gal/min.</li>
+                        <li><strong>Mathematical Substitution Floor (8th-Grade Algebra):</strong>
+                            <br>&bull; <em>Pressure Differential:</em> &Delta;P = P<sub>spec</sub> &minus; P<sub>found</sub> = 250 psi &minus; 150 psi = <strong>100 psi</strong>.
+                            <br>&bull; <em>Force Calculation (F = P &times; A, piston area A = 0.8 in<sup>2</sup>):</em>
+                            <br>&nbsp;&nbsp;&nbsp;&minus; Force Found: F<sub>found</sub> = 150 psi &times; 0.8 in<sup>2</sup> = <strong>120 lb</strong>.
+                            <br>&nbsp;&nbsp;&nbsp;&minus; Force at Spec: F<sub>spec</sub> = 250 psi &times; 0.8 in<sup>2</sup> = <strong>200 lb</strong> (&Delta;F = <strong>80 lb</strong> lost clamping force).
+                            <br>&bull; <em>Downtime Cost Impact:</em> Cost = 0.5 hr &times; $1,200/hr = <strong>$600.00</strong>.</li>
+                    </ul>
+                `,
+                callout: "<strong>Diagnostic Mindset:</strong> Compare baseline measurements against specification before touching hardware. Never swap components on an unverified hunch."
+            },
+            {
+                tag: "Zone 3 / 2 • Hardware Rigs & VR Troubleshooting",
+                title: "Phase 4: Timed Fault Speed Run & Elimination of Unimplicated Components",
+                body: `
+                    <p>Engage in the gamified 10-minute Fault Speed Run challenge using assigned Fault Tickets (FT-1, FT-2, or FT-3). Race the clock to isolate the root cause while systematically proving which components are NOT defective.</p>
+                    <ul>
+                        <li><strong>FT-1 (Pneumatic Sluggish Cylinder):</strong> Regulator output reads normal 4.5 bar, but pressure measured at cylinder port drops to 1.0 bar during stroke. <em>Root Cause:</em> Pinched supply tubing or clogged meter-out needle valve. <strong>Ruled Out:</strong> Main pressure regulator (holds 4.5 bar steady).</li>
+                        <li><strong>FT-2 (Hydraulic Cylinder Drift):</strong> With pump OFF and valve centered, system gauge drops from 250 psi to 80 psi within 10 minutes. <em>Root Cause:</em> Worn internal piston bypass seal or leaking relief seat. <strong>Ruled Out:</strong> Hydraulic pump (de-energized during static leakdown).</li>
+                        <li><strong>FT-3 (Pneumatic Valve Fails to Shift):</strong> Coil reads 48 &Omega; and draws 24.0 VDC under 5.0 bar supply air, but rod does not stroke. <em>Root Cause:</em> Mechanical spool seizure or debris binding. <strong>Ruled Out:</strong> Electrical solenoid coil (meets exact electrical spec).</li>
+                    </ul>
+                `,
+                callout: "<strong>Scoring Rule:</strong> Recommending or replacing a part without a confirming reading incurs a 10-point penalty. Sound diagnostics proves what is good before condemning what is bad."
+            },
+            {
+                tag: "Zone 1 • Learner Desk Rows (AI Diagnostic Audit)",
+                title: "Phase 5: AI Diagnostic Ticket Audit, 5 Whys Chain & Fishbone (6 Ms) Analysis",
+                body: `
+                    <p><strong>Transition to Zone 1 (Learner Desk Rows).</strong> Audit an operator shift ticket where an AI diagnostic assistant proposed replacing the solenoid valve or hydraulic pump based on vague symptom descriptions.</p>
+                    <ul>
+                        <li><strong>Fishbone (6 Ms) Root Cause Mapping:</strong> Classify system failure contributors across Manpower, Machine, Material, Method, Measurement, and Milieu (Environment).</li>
+                        <li><strong>5 Whys Deductive Analysis:</strong> Drive past superficial symptoms to an actionable, process-level root cause:
+                            <br>&bull; <em>Why 1:</em> Forming press stalled during operation? (Low hydraulic force).
+                            <br>&bull; <em>Why 2:</em> Force low? (System relief valve lifting early at 150 psi instead of 250 psi).
+                            <br>&bull; <em>Why 3:</em> Relief valve lifting at 150 psi? (Adjustment locknut vibrated loose).
+                            <br>&bull; <em>Why 4:</em> Locknut vibrated loose? (No thread-locking mechanism or torque check applied).
+                            <br>&bull; <em>Why 5 (Root Cause):</em> Preventive maintenance SOP lacks torque verification on valve locknuts.</li>
+                        <li><strong>AI Diagnostic Output Verification:</strong> Disprove AI hallucinations by citing physical evidence (e.g., measured pump flow is 1.0 gal/min at 100% capacity; AI recommendation to replace pump is <strong>UNSUPPORTED</strong>).</li>
+                    </ul>
+                `,
+                callout: "<strong>Responsible AI Standard:</strong> An AI assistant generates statistical hypotheses, not physical truths. Technicians must verify claims against physical schematics and meter readings before ordering parts."
+            },
+            {
+                tag: "Zone 1 • Learner Desk Rows (Documentation & Closeout)",
+                title: "Phase 6: Good Documentation Practices (GDP) Shift Handover & Technical Reflection",
+                body: `
+                    <p>Execute formal contemporaneous documentation following strict Good Manufacturing Practices (GMP) and Good Documentation Practices (GDP) standards.</p>
+                    <ul>
+                        <li><strong>GDP Shift Handover Note Execution:</strong> In black ink, complete all 6 mandatory industrial handover fields:
+                            <br>1. <em>Symptom:</em> Production reported press stalling mid-cycle under load.
+                            <br>2. <em>Readings Taken:</em> Measured relief pressure 150 psi (spec 250 psi), pump flow 1.0 gal/min, &Delta;P = 100 psi, &Delta;F = 80 lb.
+                            <br>3. <em>State of the Unit:</em> Trainer isolated, zero energy verified, relief valve re-torqued.
+                            <br>4. <em>Root Cause:</em> Relief valve adjustment locknut backed off due to machine vibration.
+                            <br>5. <em>Corrective Action:</em> Re-calibrated relief valve to 250 psi; torqued jam nut to spec.
+                            <br>6. <em>Next Step:</em> Incoming shift execute 5-cycle continuous proof run under full production stamping load.</li>
+                        <li><strong>GDP Error Correction Standard:</strong> Correct errors using a single horizontal strikethrough, technician initials, and date (no correction fluid or erasures).</li>
+                        <li><strong>Zero-Energy Baseline Cleanup:</strong> Restore SAI2760 and HYD-101 to zero energy (0 bar / 0 psi), return tools to locking storage cabinets, and obtain facilitator sign-off.</li>
+                    </ul>
+                `,
+                callout: "<strong>Facilitator Sign-Off Checkpoint:</strong> Present completed GDP Shift Handover Notes, 5 Whys Chains, and zero-energy verification logs to the instructor for final sign-off."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        const phaseTagEl = document.getElementById('phaseTag');
+        const phaseTitleEl = document.getElementById('phaseTitle');
+        const phaseBodyEl = document.getElementById('phaseBody');
+        const phaseCalloutEl = document.getElementById('phaseCallout');
+        const phaseStepBadgeEl = document.getElementById('phaseStepBadge');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const progressBarEl = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateUI() {
+            const currentPhase = phases[currentPhaseIndex];
+            const totalPhases = phases.length;
+
+            // Update content elements
+            phaseTagEl.innerText = currentPhase.tag;
+            phaseTitleEl.innerText = currentPhase.title;
+            phaseBodyEl.innerHTML = currentPhase.body;
+            phaseCalloutEl.innerHTML = currentPhase.callout;
+
+            // Update progress metadata & bar
+            const percent = Math.round(((currentPhaseIndex + 1) / totalPhases) * 100);
+            phaseStepBadgeEl.innerText = `Phase ${currentPhaseIndex + 1} of ${totalPhases}`;
+            progressPercentEl.innerText = `${percent}% Complete`;
+            progressBarEl.style.width = `${percent}%`;
+
+            // Update button navigation states
+            prevBtn.disabled = currentPhaseIndex === 0;
+            if (currentPhaseIndex === totalPhases - 1) {
+                nextBtn.innerHTML = 'Complete Walkthrough &#10003;';
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.innerHTML = 'Next Phase &rarr;';
+                nextBtn.disabled = false;
+            }
+        }
+
+        function navigate(step) {
+            const targetIndex = currentPhaseIndex + step;
+            if (targetIndex >= 0 && targetIndex < phases.length) {
+                currentPhaseIndex = targetIndex;
+                updateUI();
+            }
+        }
+
+        // Support keyboard left/right arrow navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentPhaseIndex < phases.length - 1) {
+                navigate(1);
+            } else if (e.key === 'ArrowLeft' && currentPhaseIndex > 0) {
+                navigate(-1);
+            }
+        });
+
+        // Initialize presentation view
+        updateUI();
+    </script>
+</body>
+</html>

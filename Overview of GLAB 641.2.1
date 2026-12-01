@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 641.2: Sensor and Actuator Calibration and Diagnostics</title>
+<style>
+    :root {
+        --per-scholas-blue: #0055A5;
+        --per-scholas-orange: #FF7900;
+        --bg-light: #F4F6F8;
+        --text-dark: #333333;
+        --border-color: #E0E0E0;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .container {
+        background: #FFFFFF;
+        width: 90%;
+        max-width: 850px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header {
+        background-color: var(--per-scholas-blue);
+        color: #FFFFFF;
+        padding: 24px;
+        text-align: center;
+    }
+
+    .header h1 { 
+        margin: 0; 
+        font-size: 1.6rem; 
+        font-weight: 600;
+    }
+
+    .progress-container {
+        background: var(--border-color);
+        height: 8px;
+        width: 100%;
+    }
+
+    .progress-bar {
+        background: var(--per-scholas-orange);
+        height: 100%;
+        width: 0%;
+        transition: width 0.4s ease-in-out;
+    }
+
+    .content-area {
+        padding: 40px;
+        min-height: 220px;
+    }
+
+    .phase-title {
+        font-size: 1.4rem;
+        color: var(--per-scholas-blue);
+        margin-top: 0;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .phase-desc {
+        font-size: 1.1rem;
+        margin-top: 24px;
+    }
+
+    .math-block {
+        background: #F9F9F9;
+        padding: 12px 16px;
+        border-left: 4px solid var(--per-scholas-blue);
+        font-family: "Courier New", Courier, monospace;
+        font-weight: bold;
+        margin-top: 16px;
+        display: inline-block;
+    }
+    
+    .guardrail-note {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 8px 12px;
+        background-color: #FFF3CD;
+        border-left: 4px solid #FFC107;
+        font-size: 1rem;
+        color: #856404;
+    }
+
+    .controls {
+        display: flex;
+        justify-content: space-between;
+        padding: 24px 40px;
+        background: #FAFAFA;
+        border-top: 1px solid var(--border-color);
+    }
+
+    button {
+        background: var(--per-scholas-blue);
+        color: #FFFFFF;
+        border: none;
+        padding: 12px 28px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+        background: #003D7A;
+    }
+
+    button:disabled {
+        background: #CCCCCC;
+        cursor: not-allowed;
+    }
+    
+    /* Accessibility focus outlines */
+    button:focus-visible {
+        outline: 3px solid var(--per-scholas-orange);
+        outline-offset: 2px;
+    }
+</style>
+</head>
+<body>
+
+    <div class="container" role="main">
+        <header class="header">
+            <h1 id="main-title">Lesson 641.2: Sensor and Actuator Calibration and Diagnostics</h1>
+        </header>
+        
+        <div class="progress-container" aria-label="Walkthrough Progress">
+            <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+        
+        <div class="content-area" aria-live="polite">
+            <h2 class="phase-title" id="phase-title">Loading...</h2>
+            <div class="phase-desc" id="phase-desc"></div>
+        </div>
+        
+        <nav class="controls">
+            <button id="btn-prev" aria-label="Go to Previous Phase">Previous</button>
+            <button id="btn-next" aria-label="Go to Next Phase">Next</button>
+        </nav>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                desc: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls. Ensure you remain within your designated 6.5' x 6.5' VR zone during simulation."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                desc: "Don Class 0 PPE outside the Arc Flash Boundary. Execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch. Perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical PM",
+                desc: "Perform static preventive maintenance (PM) checks using schematic E-644-01. Inspect conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters at the designated tabletop workstation."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared PdM Audit",
+                desc: "Re-energize the conveyor under normal load for 10 minutes. Scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns. Calculate temperature differentials and assign NETA thermal severity classes.<br><div class='math-block'>ΔT = T_measured - T_ambient</div>"
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Verification",
+                desc: "Extract VFD error code logs (F007 Motor Overload). Prompt an AI diagnostic assistant for potential root causes. <br><div class='guardrail-note'><strong>Safety Mandate:</strong> Physically verify all AI recommendations against schematic E-644-01 and live hardware measurements before making any repairs. AI output does not replace human verification.</div>"
+            },
+            {
+                title: "Phase 6: GDP Logging and Technical Reflection",
+                desc: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets. Conclude with written reflections analyzing PM versus PdM logic, Live-Dead-Live safety protocols, and the critical necessity of physical AI verification."
+            }
+        ];
+
+        let currentIndex = 0;
+        const titleEl = document.getElementById("phase-title");
+        const descEl = document.getElementById("phase-desc");
+        const barEl = document.getElementById("progress-bar");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+
+        function renderPhase() {
+            const phase = phases[currentIndex];
+            titleEl.innerHTML = phase.title;
+            descEl.innerHTML = phase.desc;
+            
+            const progress = ((currentIndex + 1) / phases.length) * 100;
+            barEl.style.width = progress + "%";
+            barEl.setAttribute("aria-valuenow", Math.round(progress));
+
+            btnPrev.disabled = currentIndex === 0;
+            btnNext.disabled = currentIndex === phases.length - 1;
+        }
+
+        btnPrev.addEventListener("click", () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderPhase();
+            }
+        });
+
+        btnNext.addEventListener("click", () => {
+            if (currentIndex < phases.length - 1) {
+                currentIndex++;
+                renderPhase();
+            }
+        });
+
+        // Initialize UI
+        renderPhase();
+    </script>
+</body>
+</html>

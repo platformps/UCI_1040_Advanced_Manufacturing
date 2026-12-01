@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCI 1040.1 - Lesson 641.1 Walkthrough</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-hover: #004494;
+            --success-color: #00c853;
+            --bg-color: #f4f7f6;
+            --text-dark: #333333;
+            --text-light: #555555;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--white);
+            width: 90%;
+            max-width: 850px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 550px;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-area {
+            padding: 40px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .phase-title {
+            color: var(--text-dark);
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 12px;
+        }
+
+        .phase-content {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+
+        .phase-content ul {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+
+        .phase-content li {
+            margin-bottom: 10px;
+        }
+
+        .math-block {
+            background: #f0f4f8;
+            padding: 12px 20px;
+            border-left: 4px solid var(--primary-color);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2rem;
+            margin: 20px 0;
+            display: inline-block;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .footer {
+            padding: 20px 40px;
+            background: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eeeeee;
+        }
+
+        .step-counter {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: var(--white);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Lesson 641.1: Pre-Lab Orientation & Diagnostics Walkthrough</h1>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="content-area">
+            <h2 class="phase-title" id="phaseTitle">Loading...</h2>
+            <div class="phase-content" id="phaseContent">
+                Please wait while the walkthrough initializes.
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="prevBtn" onclick="changePhase(-1)" disabled>Previous</button>
+            <span class="step-counter" id="stepCounter">Phase 1 of 6</span>
+            <button id="nextBtn" onclick="changePhase(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                content: `
+                    <p>Welcome to Lesson 641.1. In this initial phase, you will transition into the Interplay VR simulation space.</p>
+                    <ul>
+                        <li>Calibrate your Meta Quest 3 VR headsets in your designated 6.5' x 6.5' grid zone.</li>
+                        <li>Complete a virtual walkthrough to locate the conveyor motor bearing housings.</li>
+                        <li>Identify the terminal junction boxes within the virtual space.</li>
+                        <li>Navigate the VFD fault history menus on the simulated interface.</li>
+                        <li>Practice utilizing the thermal camera color controls in preparation for physical lab execution.</li>
+                    </ul>`
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                content: `
+                    <p>Safety is the primary focus before initiating physical contact with the perimeter hardware rigs.</p>
+                    <ul>
+                        <li>Don your Class 0 Personal Protective Equipment (PPE) outside the Arc Flash Boundary.</li>
+                        <li>Execute Lockout/Tagout (LOTO) energy isolation protocols on the main disconnect switch.</li>
+                        <li>Perform a rigorous three-point <strong>Live-Dead-Live</strong> physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using your Fluke digital multimeter.</li>
+                    </ul>`
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                content: `
+                    <p>With the system verified de-energized, commence static PM checks referencing schematic <strong>E-644-01</strong>.</p>
+                    <ul>
+                        <li>Inspect the conveyor belt alignment and verify motor mounting tightness.</li>
+                        <li>Examine terminal block connections for evidence of arcing, loose strands, or mechanical stress.</li>
+                        <li>Check the overload relay screws to ensure appropriate seating and torque.</li>
+                        <li>Inspect the VFD cooling fan filters for particulate buildup and clear obstructions.</li>
+                    </ul>`
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                content: `
+                    <p>Remove LOTO devices following standard procedure and re-energize the conveyor under normal load for 10 minutes to establish baseline operating temperatures.</p>
+                    <ul>
+                        <li>Scan electrical terminals and motor bearings using infrared thermal imagers and IR thermometer guns.</li>
+                        <li>Calculate temperature differentials using standard single-variable substitution:
+                            <div class="math-block">&Delta;T = T<sub>measured</sub> - T<sub>ambient</sub></div>
+                        </li>
+                        <li>Assign NETA thermal severity classes based on your calculated &Delta;T values to determine maintenance urgency.</li>
+                    </ul>`
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                content: `
+                    <p>Integrate diagnostic technology while maintaining human verification standards.</p>
+                    <ul>
+                        <li>Extract the VFD error code logs (e.g., F007 Motor Overload).</li>
+                        <li>Prompt an AI diagnostic assistant for potential root causes based on the extracted fault code and symptom descriptions.</li>
+                        <li><strong>Mandatory:</strong> Physically verify the AI recommendations against schematic <strong>E-644-01</strong> and your live hardware measurements before making any physical repairs or parameter changes.</li>
+                    </ul>`
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                content: `
+                    <p>Conclude the walkthrough by fulfilling industry-standard documentation requirements.</p>
+                    <ul>
+                        <li>Record all contemporaneous measurements, inspection check-boxes, and calculated &Delta;T data on formal GDP work order sheets.</li>
+                        <li>Obtain supervisor sign-offs upon task completion.</li>
+                        <li>Complete written reflections comparing PM versus PdM logic, evaluating the necessity of Live-Dead-Live safety protocols, and validating the importance of human physical verification when utilizing AI diagnostics.</li>
+                    </ul>`
+            }
+        ];
+
+        let currentPhase = 0;
+
+        const phaseTitleEl = document.getElementById('phaseTitle');
+        const phaseContentEl = document.getElementById('phaseContent');
+        const progressBarEl = document.getElementById('progressBar');
+        const stepCounterEl = document.getElementById('stepCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function renderPhase() {
+            // Update Text Content
+            phaseTitleEl.innerHTML = phases[currentPhase].title;
+            phaseContentEl.innerHTML = phases[currentPhase].content;
+            
+            // Update Progress Bar & Counter
+            const progressPercentage = ((currentPhase + 1) / phases.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+            stepCounterEl.innerText = `Phase ${currentPhase + 1} of ${phases.length}`;
+
+            // Update Button States
+            prevBtn.disabled = currentPhase === 0;
+            nextBtn.disabled = currentPhase === phases.length - 1;
+        }
+
+        function changePhase(step) {
+            const newPhase = currentPhase + step;
+            if (newPhase >= 0 && newPhase < phases.length) {
+                currentPhase = newPhase;
+                renderPhase();
+            }
+        }
+
+        // Initialize first phase on load
+        window.onload = renderPhase;
+    </script>
+</body>
+</html>

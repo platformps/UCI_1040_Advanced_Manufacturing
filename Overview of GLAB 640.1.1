@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submodule 640.1: VFD Function and Speed Control Walkthrough</title>
+    <style>
+        :root {
+            --primary-color: #004B87; /* High contrast Per Scholas Blue */
+            --secondary-color: #F26D21; /* Per Scholas Orange */
+            --background-color: #F8F9FA;
+            --text-color: #212529;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .walkthrough-container {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            color: #555;
+            font-size: 1rem;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-wrapper {
+            margin-bottom: 40px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .progress-bar-container {
+            background-color: #E9ECEF;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--secondary-color);
+            height: 100%;
+            width: 0%;
+            transition: width var(--transition-speed) ease-in-out;
+        }
+
+        /* Content Area */
+        .phase-content {
+            min-height: 200px;
+            animation: fadeIn var(--transition-speed) ease-in-out;
+        }
+
+        .phase-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #E9ECEF;
+            padding-bottom: 10px;
+        }
+
+        .phase-description {
+            font-size: 1.1rem;
+            color: #444;
+            margin-bottom: 30px;
+        }
+
+        .equation-box {
+            background: #F1F8FF;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        /* Navigation Buttons */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #E9ECEF;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), opacity var(--transition-speed);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #003366;
+        }
+
+        button:disabled {
+            background-color: #A0B2C1;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        button.btn-next {
+            background-color: var(--secondary-color);
+        }
+
+        button.btn-next:hover:not(:disabled) {
+            background-color: #D95C18;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .walkthrough-container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .phase-title {
+                font-size: 1.2rem;
+            }
+            .phase-description {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="walkthrough-container">
+        <div class="header">
+            <h1>Submodule 640.1</h1>
+            <p>VFD Function and Speed Control - Lab Walkthrough</p>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-labels">
+                <span id="progress-text">Phase 1 of 6</span>
+                <span id="progress-percentage">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <div class="phase-content" id="phase-content">
+            <!-- JavaScript will inject content here -->
+        </div>
+
+        <div class="navigation-buttons">
+            <button id="btn-prev" onclick="changePhase(-1)" disabled>Previous Phase</button>
+            <button id="btn-next" class="btn-next" onclick="changePhase(1)">Next Phase</button>
+        </div>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Orientation",
+                content: "Calibrate Meta Quest 3 VR headsets and complete a virtual walkthrough to locate conveyor motor bearing housings, terminal junction boxes, VFD fault history menus, and thermal camera color controls."
+            },
+            {
+                title: "Phase 2: Electrical Safety Isolation, LOTO, and Voltage Verification",
+                content: "Don Class 0 PPE, execute Lockout/Tagout (LOTO) energy isolation on the main disconnect switch, and perform a three-point Live-Dead-Live physical meter test across AC supply terminals, load contacts, and VFD DC bus terminals using a digital multimeter."
+            },
+            {
+                title: "Phase 3: Visual Mechanical and Electrical Preventive Maintenance (PM)",
+                content: "Perform static preventive maintenance checks using schematic E-644-01, inspecting conveyor belt alignment, motor mounting tightness, terminal block connections, overload relay screws, and VFD cooling fan filters."
+            },
+            {
+                title: "Phase 4: Thermographic and Infrared Predictive Maintenance (PdM) Audit",
+                content: "Re-energize the conveyor under normal load for 10 minutes, scan electrical terminals and motor bearings with infrared thermal imagers and IR thermometer guns, calculate temperature differentials, and assign NETA thermal severity classes.<br><br><div class='equation-box'><strong>Formula:</strong> &Delta;T = T<sub>measured</sub> - T<sub>ambient</sub></div>"
+            },
+            {
+                title: "Phase 5: Practical AI Fault Log Analysis and Physical Schematic Verification",
+                content: "Extract VFD error code logs (F007 Motor Overload), prompt an AI diagnostic assistant for potential root causes, and physically verify AI recommendations against schematic E-644-01 and live hardware measurements before making repairs."
+            },
+            {
+                title: "Phase 6: Good Documentation Practices (GDP) Logging and Technical Reflection",
+                content: "Record contemporaneous measurements, inspection check-boxes, and supervisor sign-offs on formal GDP work order sheets, concluding with written reflections on PM versus PdM logic, Live-Dead-Live safety protocols, and AI verification necessity."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+        const totalPhases = phases.length;
+
+        const phaseContentEl = document.getElementById('phase-content');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-text');
+        const progressPercentageEl = document.getElementById('progress-percentage');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        function renderPhase() {
+            // Re-trigger animation by cloning and replacing node
+            const newContent = phaseContentEl.cloneNode(false);
+            newContent.innerHTML = `
+                <h2 class="phase-title">${phases[currentPhaseIndex].title}</h2>
+                <div class="phase-description">${phases[currentPhaseIndex].content}</div>
+            `;
+            phaseContentEl.parentNode.replaceChild(newContent, phaseContentEl);
+            
+            // Update reference to the new DOM element
+            document.getElementById('phase-content').id = 'phase-content';
+
+            // Update Progress Bar
+            const progressPercent = (currentPhaseIndex / (totalPhases - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            progressTextEl.textContent = `Phase ${currentPhaseIndex + 1} of ${totalPhases}`;
+            progressPercentageEl.textContent = `${Math.round(progressPercent)}%`;
+
+            // Update Buttons
+            btnPrev.disabled = currentPhaseIndex === 0;
+            
+            if (currentPhaseIndex === totalPhases - 1) {
+                btnNext.textContent = "Complete Lab";
+                btnNext.onclick = completeLab;
+            } else {
+                btnNext.textContent = "Next Phase";
+                btnNext.onclick = () => changePhase(1);
+            }
+        }
+
+        function changePhase(step) {
+            const newIndex = currentPhaseIndex + step;
+            if (newIndex >= 0 && newIndex < totalPhases) {
+                currentPhaseIndex = newIndex;
+                renderPhase();
+            }
+        }
+
+        function completeLab() {
+            const finalContent = document.getElementById('phase-content').cloneNode(false);
+            finalContent.innerHTML = `
+                <h2 class="phase-title" style="color: var(--secondary-color);">Walkthrough Complete</h2>
+                <div class="phase-description">You have successfully reviewed all phases for Submodule 640.1. Please proceed to the physical trainer workstations (Zone 3) or your designated VR Grid (Zone 2) as directed by your facilitator.</div>
+            `;
+            document.getElementById('phase-content').parentNode.replaceChild(finalContent, document.getElementById('phase-content'));
+            
+            btnPrev.style.display = 'none';
+            btnNext.style.display = 'none';
+        }
+
+        // Initialize the first phase on load
+        renderPhase();
+    </script>
+</body>
+</html>

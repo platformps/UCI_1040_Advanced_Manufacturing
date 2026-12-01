@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLAB 636.3 - Solenoid Diagnostics, Meter Verification, and AI Log Verification Walkthrough</title>
+    <style>
+        :root {
+            --ps-blue: #0033a0;
+            --ps-navy: #002277;
+            --ps-orange: #ea6820;
+            --ps-light-gray: #f4f7f6;
+            --ps-card-bg: #ffffff;
+            --ps-dark-text: #222222;
+            --ps-muted-text: #555555;
+            --ps-border: #dcdfe3;
+            --ps-accent-tint: #fff4ed;
+            --ps-badge-bg: #e8f0fe;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--ps-light-gray);
+            color: var(--ps-dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .demo-container {
+            background-color: var(--ps-card-bg);
+            width: 100%;
+            max-width: 860px;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0, 51, 160, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--ps-border);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header .module-tag {
+            display: inline-block;
+            background-color: var(--ps-accent-tint);
+            color: var(--ps-orange);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(234, 104, 32, 0.25);
+        }
+
+        .header h1 {
+            color: var(--ps-blue);
+            margin: 4px 0 8px 0;
+            font-size: 1.85rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--ps-muted-text);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 25px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ps-blue);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-container {
+            background-color: #e5e9f0;
+            border-radius: 10px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--ps-orange) 0%, #ff8c42 100%);
+            height: 100%;
+            width: 16.66%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        .content-area {
+            background-color: #fafbfc;
+            border-left: 5px solid var(--ps-orange);
+            border-top: 1px solid var(--ps-border);
+            border-right: 1px solid var(--ps-border);
+            border-bottom: 1px solid var(--ps-border);
+            padding: 28px;
+            border-radius: 0 10px 10px 0;
+            min-height: 290px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .phase-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background-color: var(--ps-badge-bg);
+            color: var(--ps-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .content-area h2 {
+            margin: 0 0 16px 0;
+            color: var(--ps-blue);
+            font-size: 1.35rem;
+            line-height: 1.35;
+        }
+
+        .content-area p {
+            font-size: 1.02rem;
+            line-height: 1.65;
+            margin: 0 0 14px 0;
+            color: var(--ps-dark-text);
+        }
+
+        .content-area ul {
+            margin: 0 0 14px 0;
+            padding-left: 22px;
+            color: var(--ps-dark-text);
+        }
+
+        .content-area li {
+            margin-bottom: 8px;
+            line-height: 1.55;
+            font-size: 0.98rem;
+        }
+
+        .callout-box {
+            background-color: #ffffff;
+            border: 1px solid #e0e5eb;
+            border-left: 3px solid var(--ps-blue);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            color: #334155;
+            margin-top: auto;
+        }
+
+        .callout-box strong {
+            color: var(--ps-blue);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background-color: var(--ps-blue);
+            color: #ffffff;
+            border: none;
+            padding: 12px 26px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--ps-navy);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 51, 160, 0.2);
+        }
+
+        .btn:disabled {
+            background-color: #cbd5e1;
+            color: #8896ab;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--ps-blue);
+            border: 2px solid var(--ps-blue);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: #f0f4ff;
+            color: var(--ps-navy);
+        }
+
+        .btn-outline:disabled {
+            border-color: #cbd5e1;
+            color: #8896ab;
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="demo-container" role="region" aria-label="Course Walkthrough Presentation">
+        <div class="header">
+            <span class="module-tag">UCI 1040.1 • Module 636.3</span>
+            <h1>Solenoid Diagnostics, Meter Verification & AI Log Audit</h1>
+            <p>Student-Facing Guided Laboratory & Interactive Protocol Walkthrough</p>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-meta">
+                <span id="phaseStepBadge">Phase 1 of 6</span>
+                <span id="progressPercent">17% Complete</span>
+            </div>
+            <div class="progress-bar-container" aria-hidden="true">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <main class="content-area" id="contentArea" aria-live="polite">
+            <div class="phase-badge" id="phaseTag">Pre-Lab Orientation</div>
+            <h2 id="phaseTitle">Loading Title...</h2>
+            <div id="phaseBody">Loading content...</div>
+            <div class="callout-box" id="phaseCallout">
+                <strong>Safety & Operational Note:</strong> Initializing system specifications...
+            </div>
+        </main>
+
+        <nav class="nav-buttons" aria-label="Walkthrough navigation">
+            <button class="btn btn-outline" id="prevBtn" onclick="navigate(-1)" disabled aria-label="Go to previous phase">
+                &larr; Previous Phase
+            </button>
+            <button class="btn" id="nextBtn" onclick="navigate(1)" aria-label="Go to next phase">
+                Next Phase &rarr;
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        const phases = [
+            {
+                tag: "Zone 2 • VR Simulation Footprint",
+                title: "Phase 1: Pre-Lab Virtual Reality (VR) Troubleshooting Orientation",
+                body: `
+                    <p><strong>Transition to Zone 2 (VR Simulation Footprint).</strong> Retrieve your assigned Meta Quest 3 headset from the VR Flight Case Charging & Cleaning Station. Perform hygiene sanitization on the lenses and facial interface using disinfectant wipes. Step into your marked 6.5' &times; 6.5' VR grid zone.</p>
+                    <ul>
+                        <li>Calibrate the IPD wheel until the technical text and simulation prompts appear crisp and sharp.</li>
+                        <li>Launch Interplay modules: <em>IM302 Pneumatics Troubleshooting</em> and <em>IM301 Hydraulic Troubleshooting</em>.</li>
+                        <li>Virtually troubleshoot failure scenarios: identify valve spool sticking, sluggish cylinder transit, and hydraulic drift under load.</li>
+                        <li>Map out virtual test points for solenoid coil terminals, pressure regulator ports, and flow control restrictors prior to touching live hardware.</li>
+                    </ul>
+                `,
+                callout: "<strong>VR Safety Rule:</strong> Remain within your marked 6.5' &times; 6.5' boundary. Headsets must be removed before entering the 3- to 4-foot service aisles."
+            },
+            {
+                tag: "Zone 3 / 4 • Safety Boundary & Meter Station",
+                title: "Phase 2: Arc Flash PPE & NFPA 70E Live-Dead-Live Electrical Verification",
+                body: `
+                    <p><strong>Transition to Zone 3 (Perimeter Hardware Rigs).</strong> Stop outside the Zone 4 Arc Flash Boundary along the left wall to don safety glasses and Class 0 electrical gloves (1,000 V rated). Approach your assigned electrical test station (SMC BEMATE-200 or ICT-101_P).</p>
+                    <ul>
+                        <li>Retrieve a Fluke 117 Digital Multimeter (DMM) and inspect test leads for damaged insulation or cracked probe tips.</li>
+                        <li><strong>Step 1 (Known Live):</strong> Set the DMM to DC Voltage. Measure across the station's known live 24 VDC control power supply terminals. Verify and record nominal voltage (expected: <strong>24.0 VDC &plusmn; 10%</strong>).</li>
+                        <li><strong>Step 2 (Target Dead):</strong> Measure directly across the isolated Solenoid Coil Y1 terminals. Confirm zero voltage presence (expected: <strong>0.0 VDC</strong>).</li>
+                        <li><strong>Step 3 (Re-Verify Live):</strong> Immediately return probes to the known live 24 VDC supply. Confirm the meter still reads <strong>24.0 VDC &plusmn; 10%</strong> to prove internal meter fuse and lead integrity.</li>
+                    </ul>
+                `,
+                callout: "<strong>Facilitator Checkpoint:</strong> Never touch electrical terminals until all three Live-Dead-Live steps are recorded. Skipping the third re-test risks mistaking a blown meter fuse for a de-energized circuit."
+            },
+            {
+                tag: "Zone 3 • Hardware Rig (SMC SAI2760 / BEMATE-200)",
+                title: "Phase 3: Electro-Pneumatic Schematic CD-E Tracing & Static Coil Resistance Check",
+                body: `
+                    <p>With zero energy verified, trace paper schematic <strong>CD-E</strong> across the electro-pneumatic training rig and perform static de-energized resistance checks.</p>
+                    <ul>
+                        <li><strong>Schematic Tracing:</strong> Trace 24 VDC control power from Push Button S1 through the normally closed (NC) stroke limit switch to Solenoid Coil Y1, directional valve 5/2, and the double-acting actuator.</li>
+                        <li><strong>Coil De-energized Isolation:</strong> Disconnect coil lead wire to eliminate parallel circuit feedback before taking resistance measurements.</li>
+                        <li><strong>Ohm's Law Calculation Floor:</strong> Read the coil nameplate rating ($V = 24\\text{ V}$, $I = 0.5\\text{ A}$). Calculate expected coil resistance using 8th-grade algebraic substitution:
+                            <br>&bull; <em>Formula:</em> $R = V \\div I = 24\\text{ V} \\div 0.5\\text{ A} = 48.0\\ \\Omega$ (Acceptable &plusmn;10% band: <strong>43.2 &ndash; 52.8 &Omega;</strong>).</li>
+                        <li><strong>Physical DMM Measurement:</strong> Switch Fluke 117 to Ohms (&Omega;) and measure across coil terminals. Diagnose coil state:
+                            <br>&bull; <em>48 &Omega; Nominal:</em> Coil winding intact and healthy.
+                            <br>&bull; <em>0.4 &Omega; Short:</em> Internal coil windings shorted (excess current draw).
+                            <br>&bull; <em>OL (Open Line):</em> Internal winding burned open / broken circuit.</li>
+                    </ul>
+                `,
+                callout: "<strong>Diagnostic Practice:</strong> Resistance must strictly be checked with power OFF. Measuring resistance on an energized circuit damages multimeter fuses and yields corrupted readings."
+            },
+            {
+                tag: "Zone 3 • Hardware Rig (Dynamic Testing)",
+                title: "Phase 4: Commanded Voltage, Spool Transit & Pneumatic Supply Audit",
+                body: `
+                    <p>Re-connect coil leads, restore 24 VDC control power, and conduct energized functional diagnostics to differentiate electrical faults from mechanical jamming.</p>
+                    <ul>
+                        <li><strong>Commanded Voltage Measurement:</strong> Depress push button S1 to command Solenoid Coil Y1. Measure voltage across the coil while energized (expected: <strong>24.0 VDC &plusmn; 10%</strong>).</li>
+                        <li><strong>Pneumatic Supply Pressure Verification:</strong> Check the upstream filter-regulator pressure gauge on the SMC SAI2760. Confirm main air supply is at operational ticket baseline (<strong>5.0 bar / ~72.5 psi</strong>).</li>
+                        <li><strong>Electro-Mechanical Correlation:</strong> Listen for the audible mechanical 'click' of the internal valve armature. Observe whether the 5/2 valve spool shifts and whether the cylinder rod strokes.</li>
+                        <li><strong>Failure Mode Differentiation:</strong> If 24 VDC and 48 &Omega; are verified and the solenoid clicks but the rod does not move, isolate mechanical root causes: zero supply pressure, plugged exhaust silencer (Port 3/5), or a seized directional valve spool.</li>
+                    </ul>
+                `,
+                callout: "<strong>Diagnostic Mindset:</strong> A clicking solenoid proves electrical coil pull-in, but does NOT prove fluid movement. You must verify the complete chain: electricity &rarr; magnetic flux &rarr; mechanical spool shift &rarr; fluid pressure &rarr; motion."
+            },
+            {
+                tag: "Zone 1 • Learner Desk Rows (Shift Handover Scenario)",
+                title: "Phase 5: Shift Handover Game & AI-Written Diagnostic Output Audit",
+                body: `
+                    <p><strong>Transition to Zone 1 (Learner Desk Rows).</strong> Engage in the gamified Shift Handover Scenario Game. Your team receives shift log <strong>SL-1</strong>: <em>"Line 2 clamp failed; valve clicked but cylinder never stroked. Shift lead pasted an AI diagnostic into the ticket blaming the coil."</em></p>
+                    <ul>
+                        <li><strong>Extract AI Ticket Claims (AI-1):</strong>
+                            <br>&bull; Claim 1: "Solenoid coil winding has shorted."
+                            <br>&bull; Claim 2: "Air supply pressure has been lost."
+                            <br>&bull; Claim 3: "Directional valve spool is mechanically stuck."
+                            <br>&bull; Claim 4: "24 VDC control voltage is deficient or dropping out."</li>
+                        <li><strong>Audit AI Claims with Hard Physical Evidence:</strong> Cross-examine each claim against Data Packet <strong>DP-1</strong> and physical meter readings:
+                            <br>&bull; If measured $R = 48\\ \\Omega$, Claim 1 is <strong>UNSUPPORTED</strong> (AI hallucination). If $R = 0.4\\ \\Omega$, Claim 1 is <strong>SUPPORTED</strong>.
+                            <br>&bull; If supply gauge reads 5.0 bar, Claim 2 is <strong>UNSUPPORTED</strong>.
+                            <br>&bull; If commanded voltage reads 24.0 VDC, Claim 4 is <strong>UNSUPPORTED</strong>.</li>
+                        <li><strong>Mandatory Human Judgment:</strong> Mark each claim on your GDP Claim Audit Log as Supported or Unsupported, citing exact multimeter and gauge readings.</li>
+                    </ul>
+                `,
+                callout: "<strong>Responsible Manufacturing AI Policy:</strong> AI diagnostic assistants generate hypotheses based on text probability, not physical reality. Technicians must never order parts or alter wiring without physical DMM verification."
+            },
+            {
+                tag: "Zone 1 • Learner Desk Rows (GDP Closeout)",
+                title: "Phase 6: Good Documentation Practices (GDP) Logging & Technical Reflection",
+                body: `
+                    <p>Complete formal contemporaneous documentation and professional closeout at your Zone 1 workstation following GMP/GDP manufacturing standards.</p>
+                    <ul>
+                        <li><strong>GDP Shift Handover Note Execution:</strong> In black ink, complete the official handover record containing all six mandatory technical fields:
+                            <br>1. <em>Symptom:</em> Cylinder fails to extend upon push button S1 actuation.
+                            <br>2. <em>Readings Taken:</em> 24.0 VDC commanded voltage, 0.4 &Omega; coil resistance, 5.0 bar air pressure.
+                            <br>3. <em>State of the Unit:</em> Control power locked out; coil Y1 electrically isolated.
+                            <br>4. <em>Verified Cause:</em> Shorted coil windings drawing overcurrent; valve spool mechanically free.
+                            <br>5. <em>Corrective Action:</em> Replaced solenoid coil Y1 (48 &Omega; verified post-install).
+                            <br>6. <em>Next Step:</em> Perform functional multi-cycle commissioning stroke under operating pressure.</li>
+                        <li><strong>GDP Correction Standard:</strong> Correct any clerical errors using a single horizontal strikethrough, technician initials, and current date (no liquid paper or erasures).</li>
+                        <li><strong>Technical Reflection Prompts:</strong> Submit written responses explaining:
+                            <br>&bull; The electrical safety hazard of omitting Test 3 in Live-Dead-Live verification.
+                            <br>&bull; Why Ohm's law ($R = V \div I$) is an essential technician diagnostic tool.
+                            <br>&bull; The operational and financial consequences of replacing components solely on unverified AI recommendations.</li>
+                        <li><strong>Bench De-energization:</strong> Verify all hardware trainers are switched off, leads organized, tools returned to locking cabinets, and aisles cleared.</li>
+                    </ul>
+                `,
+                callout: "<strong>Facilitator Sign-Off Checkpoint:</strong> Present completed GDP Claim Audit Logs and Handover Notes to instructor for final check-off and workstation release."
+            }
+        ];
+
+        let currentPhaseIndex = 0;
+
+        const phaseTagEl = document.getElementById('phaseTag');
+        const phaseTitleEl = document.getElementById('phaseTitle');
+        const phaseBodyEl = document.getElementById('phaseBody');
+        const phaseCalloutEl = document.getElementById('phaseCallout');
+        const phaseStepBadgeEl = document.getElementById('phaseStepBadge');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const progressBarEl = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateUI() {
+            const currentPhase = phases[currentPhaseIndex];
+            const totalPhases = phases.length;
+
+            // Update content elements
+            phaseTagEl.innerText = currentPhase.tag;
+            phaseTitleEl.innerText = currentPhase.title;
+            phaseBodyEl.innerHTML = currentPhase.body;
+            phaseCalloutEl.innerHTML = currentPhase.callout;
+
+            // Update progress metadata & bar
+            const percent = Math.round(((currentPhaseIndex + 1) / totalPhases) * 100);
+            phaseStepBadgeEl.innerText = `Phase ${currentPhaseIndex + 1} of ${totalPhases}`;
+            progressPercentEl.innerText = `${percent}% Complete`;
+            progressBarEl.style.width = `${percent}%`;
+
+            // Update button navigation states
+            prevBtn.disabled = currentPhaseIndex === 0;
+            if (currentPhaseIndex === totalPhases - 1) {
+                nextBtn.innerHTML = 'Complete Walkthrough &#10003;';
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.innerHTML = 'Next Phase &rarr;';
+                nextBtn.disabled = false;
+            }
+        }
+
+        function navigate(step) {
+            const targetIndex = currentPhaseIndex + step;
+            if (targetIndex >= 0 && targetIndex < phases.length) {
+                currentPhaseIndex = targetIndex;
+                updateUI();
+            }
+        }
+
+        // Support keyboard left/right arrow navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentPhaseIndex < phases.length - 1) {
+                navigate(1);
+            } else if (e.key === 'ArrowLeft' && currentPhaseIndex > 0) {
+                navigate(-1);
+            }
+        });
+
+        // Initialize presentation view
+        updateUI();
+    </script>
+</body>
+</html>
